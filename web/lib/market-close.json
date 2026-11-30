@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-11-30",
+    "publishedAt": "2026-11-30T22:21:58.384Z",
+    "title": "Alphabet lifts the Nasdaq 1.45% while most S&P 500 stocks fall",
+    "summary": "Alphabet and chipmakers led a second day of gains, leaving the S&P 500 down 3.1% for November. Small caps cleared Friday’s close by less than one point.",
+    "close": "At Monday’s 4 p.m. New York close, the Nasdaq Composite stood at 24,479.21 and the S&P 500 at 7,344.73, up 0.65%. The Russell 2000 edged up 0.96 point to 2,751.26. Cboe’s spot VIX eased from Friday’s 23.81. Its official daily history still ended on Friday at publication, so Monday’s exact closing value remains unconfirmed.",
+    "drivers": "Alphabet rose 7.35%, accounting for an estimated 24.5 points of the S&P 500’s 47.24-point gain. The Philadelphia semiconductor index gained 2.7% as Broadcom and Micron advanced. Within the S&P 500, decliners outnumbered advancers 1.6 to one and six sectors fell. Across the wider U.S. market, gainers led 1.3 to one.",
+    "review": "Friday’s outlook specified two closing tests. The S&P 500 finished above 7,297.49, comfortably above the 7,237.17 level needed to preserve the breakout. The Russell also cleared 2,750.30, but by just 0.96 point. Both conditions were met, though small caps gave the advance much weaker support than on Friday.",
+    "outlook": "For Tuesday, December 1, the base case is that large caps retain their gains while leadership stays concentrated if the S&P 500 holds 7,297.49. A close above 7,344.73 with more S&P constituents rising than falling would confirm that the advance is broadening. A close below 7,297.49 would invalidate the near-term hold, with 7,237.17 the next test from Friday’s outlook.",
+    "sources": [
+      {
+        "name": "Associated Press · November 30 final index levels",
+        "url": "https://apnews.com/article/01d37d1c7da807972b4c6e288369340b"
+      },
+      {
+        "name": "Reuters · closing breadth, sectors and chipmakers",
+        "url": "https://www.reuters.com/legal/government/wall-st-futures-rise-ai-trade-steadies-after-volatile-run-2026-11-30/"
+      },
+      {
+        "name": "Portfolio Terminal · Alphabet’s estimated index contribution",
+        "url": "https://portfolio-terminal.com/markets/stock-market-close/november-30-2026"
+      },
+      {
+        "name": "Cboe · VIX spot index",
+        "url": "https://www.cboe.com/tradable-products/vix/"
+      },
+      {
+        "name": "Cboe · official daily VIX closes",
+        "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+      },
+      {
+        "name": "NYSE · trading calendar and hours",
+        "url": "https://www.nyse.com/trade/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-11-27",
     "publishedAt": "2026-11-27T22:11:43.467Z",
     "title": "All 11 sectors rise as the S&P 500 caps a 5.6% week",

@@ -42,6 +42,10 @@ jobs:
       AIL_EXPERIMENT: ${{ vars.AIL_EXPERIMENT || 'season-1' }}
       AIL_START_SESSION: ${{ vars.AIL_START_SESSION }}
       AIL_MONTHLY_BUDGET_USD: ${{ vars.AIL_MONTHLY_BUDGET_USD || '10' }}
+      # Up to N investable symbols with bad/missing data are quarantined instead of blocking the day (0 = off).
+      AIL_MAX_QUARANTINED_SYMBOLS: ${{ vars.AIL_MAX_QUARANTINED_SYMBOLS || '5' }}
+      # Older sessions a provider never published, tolerated inside a history (the final session is always required).
+      AIL_MAX_HISTORY_GAPS: ${{ vars.AIL_MAX_HISTORY_GAPS || '3' }}
       AIL_MODEL_GPT: ${{ vars.AIL_MODEL_GPT || 'openai/gpt-4.1-mini' }}
       AIL_MODEL_CLAUDE: ${{ vars.AIL_MODEL_CLAUDE || 'anthropic/claude-sonnet-5.5' }}
       AIL_MODEL_GEMINI: ${{ vars.AIL_MODEL_GEMINI || 'google/gemini-3.8-flash' }}

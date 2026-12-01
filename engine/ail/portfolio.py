@@ -130,8 +130,12 @@ def _expire_pending(conn, account_id, session, symbol, reason):
 
 
 # ─────────────────────────────── 체결
-def settle_session(conn, exp: dict, session: date, source_name: str) -> dict:
-    """session 시가 체결. 반환: {'state': 'settled'|'waiting', ...}. 호출자가 트랜잭션을 연다."""
+def settle_session(conn, exp: dict, session: date, source_name: str,
+                   unavailable: set[str] | frozenset[str] = frozenset()) -> dict:
+    """session 시가 체결. 반환: {'state': 'settled'|'waiting', ...}. 호출자가 트랜잭션을 연다.
+
+    unavailable: 이번 수집에서 격리된 종목. 시가가 없으면 기다리지 않고 해당 주문을 만료한다.
+    """
     pending = conn.execute(
         "select o.* from orders o join portfolio_accounts a on a.id=o.account_id"
         " where a.experiment_id=%s and o.session_date=%s and o.status='PENDING'"
@@ -145,7 +149,7 @@ def settle_session(conn, exp: dict, session: date, source_name: str) -> dict:
         bar = bar_on(conn, sym, source_name, session)
         if bar:
             opens[sym] = D(bar["open"])
-        elif not has_later_bar(conn, sym, source_name, session):
+        elif sym not in unavailable and not has_later_bar(conn, sym, source_name, session):
             return {"state": "waiting", "reason": f"no open price yet for {sym} on {session}"}
     open_at, _, _ = mc.session_times(session)
     filled = rejected = 0

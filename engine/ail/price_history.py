@@ -13,12 +13,26 @@ from .common import DataIntegrityError, sha256, to_jsonable
 from .db import jsonb
 
 
+def missing_sessions(bars: list, through: date) -> list[date]:
+    """NYSE sessions inside a history's span that the provider did not report."""
+    dates = sorted(bar.trade_date for bar in bars)
+    if not dates:
+        return []
+    present = set(dates)
+    return [d for d in mc.sessions_between(dates[0], through) if d not in present]
+
+
 def store_price_history(conn, dataset: str, symbol: str, through: date, bars: list,
-                        metadata: dict) -> int:
+                        metadata: dict, max_missing_sessions: int = 0) -> int:
     """Save every observation, including a return to an earlier content hash.
 
     observed_at is the actual received timestamp supplied by the provider adapter.
     The caller owns the transaction; this never commits a partial ingestion batch.
+
+    A provider may never publish an older session (both live feeds omitted the
+    2026-11-27 half-day). Up to ``max_missing_sessions`` such interior gaps are
+    accepted and recorded in the batch evidence; nothing is synthesized for them.
+    The requested final session must always be present.
     """
     observed_at = metadata.get("observed_at")
     if not isinstance(observed_at, datetime) or observed_at.tzinfo is None or observed_at.utcoffset() is None:
@@ -30,8 +44,12 @@ def store_price_history(conn, dataset: str, symbol: str, through: date, bars: li
     if not ordered or ordered[-1].trade_date != through:
         raise DataIntegrityError("price history must end on its requested completed session")
     dates = [bar.trade_date for bar in ordered]
-    if dates != mc.sessions_between(dates[0], through):
+    gaps = missing_sessions(ordered, through)
+    if (len(set(dates)) != len(dates) or any(not mc.is_session(d) for d in dates)
+            or len(gaps) > max(0, max_missing_sessions)):
         raise DataIntegrityError("price history must contain unique, contiguous NYSE sessions")
+    if gaps:
+        metadata = {**metadata, "missing_sessions": [d.isoformat() for d in gaps]}
     if observed_at < mc.session_times(through)[1]:
         raise DataIntegrityError("price history was observed before its final session closed")
     for bar in ordered:
@@ -42,7 +60,8 @@ def store_price_history(conn, dataset: str, symbol: str, through: date, bars: li
         {"trade_date": bar.trade_date, "open": bar.open, "high": bar.high, "low": bar.low,
          "close": bar.close, "volume": bar.volume} for bar in ordered
     ])
-    evidence = {key: metadata[key] for key in ("queries", "reconciliation_reason", "primary_issue")
+    evidence = {key: metadata[key] for key in ("queries", "reconciliation_reason", "primary_issue",
+                                               "missing_sessions", "skipped_rows")
                 if key in metadata}
     # Include the economic interpretation in the digest, but not observation time.
     # Equal A hashes at two distinct times still yield two separate database rows.

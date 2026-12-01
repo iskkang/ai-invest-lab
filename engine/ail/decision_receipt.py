@@ -11,7 +11,8 @@ def decision_receipt(conn, settings, session: date) -> dict:
     row = conn.execute(
         """select r.id, r.status, r.snapshot_id, r.decision_at, r.data_as_of
            from experiment_rounds r join experiments e on e.id=r.experiment_id
-           where e.name=%s and e.mode=%s and r.session_date=%s""",
+           where e.name=%s and e.mode=%s and r.session_date=%s
+           order by (r.status = 'aborted'), r.id desc limit 1""",
         (settings.experiment_name, settings.mode, session),
     ).fetchone()
     detail = {"session": session.isoformat(), "verified": False,

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { unstable_cache } from "next/cache";
 import type { Locale } from "./public-content";
+import { officialRounds } from "./rounds";
 import { t } from "./i18n";
 import type { Dataset, Stats } from "./types";
 import { nyClock } from "./decision-coverage";
@@ -225,10 +226,10 @@ function normalize(raw: Raw, locale: Locale): Omit<Dataset, "locale" | "publicQu
       id: o.id, accountId: o.account_id, symbol: o.symbol, side: o.side, quantity: n(o.quantity),
       status: o.status, reason: o.reject_reason, sessionDate: o.session_date, decisionId: o.decision_id ?? null,
     })),
-    rounds: (raw.rounds ?? []).map((r: Raw) => ({
+    rounds: officialRounds((raw.rounds ?? []).map((r: Raw) => ({
       id: r.id, sessionDate: r.session_date, dataAsOf: r.data_as_of, decisionAt: r.decision_at,
       status: r.status, abortReason: r.abort_reason, snapshotHash: r.snapshot_hash,
-    })),
+    }))),
     decisions: (raw.decisions ?? []).map((d: Raw) => ({
       id: d.id, roundId: d.round_id, aiId: d.ai_model_id, model: d.requested_model, status: d.status,
       error: d.error, summary: d.parsed?.summary ?? null, actions: d.parsed?.actions ?? [],

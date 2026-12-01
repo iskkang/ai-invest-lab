@@ -1,14 +1,12 @@
 # 미국 거래일 자동 실행. 실제 판단 시각 판정(휴장일·서머타임·08:00~09:15 ET 창)은 엔진이 한다.
-# Local NY time handles DST. GitHub delivery is best-effort; the engine still enforces the cutoff and de-duplicates.
+# Pre-open decisions are dispatched by the Cloudflare worker (ops/preopen-scheduler) at
+# 08:17 / 08:37 / 08:57 ET as workflow_dispatch run-daily. GitHub's own morning crons
+# were removed: they arrived 9-15 hours late (e.g. "12 8" ran at 22:48 ET the previous
+# evening) and could only skip outside the window and mark the run red.
+# Settlement crons stay: settlement does not depend on an exact start time.
 name: daily-engine
 on:
   schedule:
-    - cron: "12 8 * * 1-5"
-      timezone: "America/New_York"
-    - cron: "32 8 * * 1-5"
-      timezone: "America/New_York"
-    - cron: "52 8 * * 1-5"
-      timezone: "America/New_York"
     - cron: "30 17 * * 1-5"
       timezone: "America/New_York"
     # Recheck the last closed session after late provider publication, including Fridays.
@@ -86,7 +84,6 @@ jobs:
               AIL_EXPECTED_SESSION=$(python -c 'from datetime import datetime, timezone; from ail.market_calendar import latest_settleable_session; print(latest_settleable_session(datetime.now(timezone.utc)))')
               export AIL_EXPECTED_SESSION
               ;;
-            schedule:'12 8 * * 1-5'|schedule:'32 8 * * 1-5'|schedule:'52 8 * * 1-5') job=run-daily ;;
             workflow_dispatch:*)
               case "$MANUAL_JOB" in verify|run-daily|run-settle|costs) job="$MANUAL_JOB" ;; *) exit 1 ;; esac ;;
             *) echo "::error::Unexpected daily-engine trigger"; exit 1 ;;

@@ -102,6 +102,7 @@ class NasdaqHistoricalSource:
         self._sleep = sleep
         self._max_retries = max_retries
         self.last_batch: dict = {}
+        self._skipped: list[dict] = []
 
     def _request(self, symbol: str, start: date, end: date, limit: int) -> tuple[dict, dict]:
         asset_class = "etf" if symbol == BENCHMARK_SYMBOL[0] else "stocks"
@@ -170,10 +171,21 @@ class NasdaqHistoricalSource:
                 raise DataIntegrityError("Nasdaq historical row must be an object")
             try:
                 trade_date = datetime.strptime(row["date"], "%m/%d/%Y").date()
+            except (KeyError, TypeError, ValueError):
+                raise DataIntegrityError("Nasdaq historical row is malformed") from None
+            try:
                 prices = tuple(self._number(row[k], money=True) for k in ("open", "high", "low", "close"))
                 volume = self._number(row["volume"])
             except (KeyError, TypeError, ValueError):
                 raise DataIntegrityError("Nasdaq historical row is malformed") from None
+            except DataIntegrityError:
+                # An older session with a missing value ("N/A") is left out, never
+                # repaired; the caller's bounded gap check decides if the history
+                # is still usable. The requested final session must be complete.
+                if start <= trade_date < end and mc.is_session(trade_date) and trade_date not in bars:
+                    self._skipped.append({"trade_date": trade_date.isoformat(), "reason": "malformed_number"})
+                    continue
+                raise
             if not start <= trade_date <= end or not mc.is_session(trade_date):
                 raise DataIntegrityError("Nasdaq historical row is outside requested sessions")
             if trade_date in bars:
@@ -197,6 +209,7 @@ class NasdaqHistoricalSource:
 
     def daily_bars(self, symbol: str, end: date, count: int) -> list[Bar]:
         self.last_batch = {}
+        self._skipped = []
         sessions = _validate_request(symbol, end, count, self._clock)
         payload, evidence = self._request(symbol, sessions[0], end, count)
         bars = self._bars(symbol, payload, evidence, sessions[0], end)
@@ -219,6 +232,10 @@ class NasdaqHistoricalSource:
         self.last_batch = {"provider": self.name, "basis": self.basis, "volume_unit": self.volume_unit,
                            "observed_at": queries[-1]["received_at"], "queries": queries,
                            "requested_count": count, "received_count": len(selected)}
+        skipped = [item for item in self._skipped if date.fromisoformat(item["trade_date"]) not in bars]
+        if skipped:
+            self.last_batch["skipped_rows"] = sorted({i["trade_date"]: i for i in skipped}.values(),
+                                                     key=lambda i: i["trade_date"])
         return selected
 
 

@@ -7,9 +7,9 @@ from decimal import Decimal
 from . import indicators
 from . import market_calendar as mc
 from .common import D, DataIntegrityError, sha256, to_jsonable
-from .config import LIVE_PRICE_SOURCE
+from .config import BENCHMARK_SYMBOL, LIVE_PRICE_SOURCE
 from .db import jsonb
-from .price_history import latest_price_history, store_price_history
+from .price_history import latest_price_history, missing_sessions, store_price_history
 from .sources import Bar, _NHInconsistentOHLC, _NHRefetchError, _NHRequestError
 
 SPLIT_GAP_LOW, SPLIT_GAP_HIGH = Decimal("0.6"), Decimal("1.6")
@@ -119,15 +119,19 @@ def recorded_splits(conn, symbol: str, source_name: str, through: date, cutoff: 
     return {r["ex_date"]: D(r["ratio"]) for r in rows}
 
 
-def ingest(conn, source, symbols: list[str], through: date, now: datetime, history_bars: int) -> dict:
+def ingest(conn, source, symbols: list[str], through: date, now: datetime, history_bars: int,
+           max_quarantined: int = 0, max_history_gaps: int = 0) -> dict:
     """through(확정된 거래일)까지 일봉을 수집한다.
 
     - through 이후 봉은 저장하지 않는다(미래 데이터 차단).
-    - 모든 종목의 알려진 정합성 오류를 모아 보고하고, 하나라도 있으면 이번 수집 전체를 롤백한다.
+    - 모든 종목의 알려진 정합성 오류를 모아 보고한다. 실패 종목이 max_quarantined 이하이고
+      벤치마크(SPY)가 정상이면 실패 종목만 격리(해당 종목 쓰기만 롤백)하고 나머지는 저장한다.
+      그 외에는 이번 수집 전체를 롤백한다(max_quarantined=0 이면 예전과 동일).
+    - 공급자가 발행하지 않은 과거 세션은 max_history_gaps 개까지 이력 안에서 허용·기록한다.
     - 기존 NH/DEMO 자료의 수정은 거부한다. 새 live 데이터셋에서는 원본을 유지하고
       공급자별 전체 관측 이력을 별도로 보존하며 필요한 경우 대체 공급원을 대조한다.
     - 분할로 보이는 시가 갭이 있는데 corporate_actions 에 기록이 없으면 중단한다.
-    - through 일자 봉이 하나라도 없으면 중단한다(이전 가격으로 위장하지 않음).
+    - through 일자 봉이 없는 종목은 격리 한도 안에서만 격리하고, 넘으면 중단한다(이전 가격으로 위장하지 않음).
     """
     report = {"inserted": 0, "symbols": len(symbols), "through": through.isoformat()}
     reconciled = source.name == LIVE_PRICE_SOURCE
@@ -152,32 +156,12 @@ def ingest(conn, source, symbols: list[str], through: date, now: datetime, histo
                 continue
             count = history_bars if reconciled or last is None else len(mc.sessions_between(last, through)) + 5
             try:
-                if reconciled and route and route["provider"] == "nasdaq_historical":
-                    bars = source.secondary_bars(symbol, through, count, reason="retained_verified_provider")
-                else:
-                    bars = source.daily_bars(symbol, through, count)
-                bars = [b for b in bars if b.trade_date <= through]
-                observed_at = now
-                if reconciled:
-                    # A comparison feed is selected for the entire history, never
-                    # for a single volume observation in a differently scaled series.
-                    if source.last_batch["provider"] == "nh_plug" and _has_price_revision(conn, symbol, source.name, bars):
-                        primary_metadata = dict(source.last_batch)
-                        primary_batch_id = store_price_history(conn, "nh_plug", symbol, through, bars, primary_metadata)
-                        bars = source.secondary_bars(symbol, through, count, reason="stored_bar_revision")
-                        source.last_batch["primary_issue"] = {
-                            "code": "stored_bar_revision", "provider": "nh_plug",
-                            "primary_batch_id": primary_batch_id,
-                            "observed_at": primary_metadata["observed_at"],
-                            "queries": primary_metadata.get("queries", []),
-                        }
-                    if len(bars) < min(200, history_bars) or not bars or bars[-1].trade_date != through:
-                        raise DataIntegrityError(f"{symbol}: incomplete full-provider history for {through}")
-                    metadata = source.last_batch
-                    observed_at = metadata["observed_at"]
-                    store_price_history(conn, source.name, symbol, through, bars, metadata)
-                    report["providers"][symbol] = metadata["provider"]
-                _store(conn, symbol, source.name, bars, observed_at, report)
+                # A savepoint per symbol: a quarantined symbol leaves no partial rows.
+                staged = _scratch_report(report)
+                with conn.transaction():
+                    _ingest_symbol(conn, source, symbol, through, now, history_bars, count, reconciled,
+                                   route, staged, max_history_gaps)
+                _merge_report(report, staged)
             except DataIntegrityError as exc:
                 failed.add(symbol)
                 issues.append(_integrity_issue(symbol, source.name, exc))
@@ -194,12 +178,77 @@ def ingest(conn, source, symbols: list[str], through: date, now: datetime, histo
                 "select 1 from stock_prices where symbol=%s and trade_date=%s and source=%s",
                 (symbol, through, source.name),
             ).fetchone():
+                failed.add(symbol)
                 issues.append({"symbol": symbol, "source": source.name, "trade_date": through.isoformat(),
                                "code": "missing_bar", "error_class": "DataIntegrityError",
                                "message": f"missing bars for {through}: {symbol}"})
         if issues:
-            raise IngestionBlocked(source.name, through, issues, checked)
+            if not _quarantinable(failed, max_quarantined):
+                raise IngestionBlocked(source.name, through, issues, checked)
+            report["quarantined"] = to_jsonable(
+                {"symbols": sorted(failed), "through": through, "issues": issues})
     return report
+
+
+def _scratch_report(report: dict) -> dict:
+    """Per-symbol counters, merged only after that symbol's savepoint commits."""
+    scratch = {"inserted": 0}
+    if "providers" in report:
+        scratch.update(providers={}, canonical_revisions=0, revision_samples=[])
+    return scratch
+
+
+def _merge_report(report: dict, staged: dict) -> None:
+    report["inserted"] += staged["inserted"]
+    if "providers" in report:
+        report["providers"].update(staged["providers"])
+        report["canonical_revisions"] += staged.get("canonical_revisions", 0)
+        room = 10 - len(report["revision_samples"])
+        report["revision_samples"].extend(staged.get("revision_samples", [])[:max(0, room)])
+    if staged.get("history_gaps"):
+        report.setdefault("history_gaps", {}).update(staged["history_gaps"])
+
+
+def _quarantinable(failed: set[str], max_quarantined: int) -> bool:
+    """A few bad investable symbols are isolated; the benchmark or a broad outage is not."""
+    return 0 < len(failed) <= max(0, max_quarantined) and BENCHMARK_SYMBOL[0] not in failed
+
+
+def _ingest_symbol(conn, source, symbol, through, now, history_bars, count, reconciled, route, report,
+                   max_history_gaps):
+    if reconciled and route and route["provider"] == "nasdaq_historical":
+        bars = source.secondary_bars(symbol, through, count, reason="retained_verified_provider")
+    else:
+        bars = source.daily_bars(symbol, through, count)
+    bars = [b for b in bars if b.trade_date <= through]
+    observed_at = now
+    if reconciled:
+        # A comparison feed is selected for the entire history, never
+        # for a single volume observation in a differently scaled series.
+        if source.last_batch["provider"] == "nh_plug" and _has_price_revision(conn, symbol, source.name, bars):
+            primary_metadata = dict(source.last_batch)
+            primary_batch_id = store_price_history(conn, "nh_plug", symbol, through, bars, primary_metadata,
+                                                   max_history_gaps)
+            bars = source.secondary_bars(symbol, through, count, reason="stored_bar_revision")
+            source.last_batch["primary_issue"] = {
+                "code": "stored_bar_revision", "provider": "nh_plug",
+                "primary_batch_id": primary_batch_id,
+                "observed_at": primary_metadata["observed_at"],
+                "queries": primary_metadata.get("queries", []),
+            }
+        # Count the sessions a history spans, so an excused interior gap does not
+        # also make an otherwise full-length history look short.
+        span = len(bars) + len(missing_sessions(bars, through)) if bars else 0
+        if span < min(200, history_bars) or not bars or bars[-1].trade_date != through:
+            raise DataIntegrityError(f"{symbol}: incomplete full-provider history for {through}")
+        metadata = source.last_batch
+        observed_at = metadata["observed_at"]
+        store_price_history(conn, source.name, symbol, through, bars, metadata, max_history_gaps)
+        gaps = missing_sessions(bars, through)
+        if gaps:
+            report.setdefault("history_gaps", {})[symbol] = [d.isoformat() for d in gaps]
+        report["providers"][symbol] = metadata["provider"]
+    _store(conn, symbol, source.name, bars, observed_at, report)
 
 
 def _has_price_revision(conn, symbol: str, dataset: str, bars: list[Bar]) -> bool:
@@ -304,12 +353,20 @@ def adjusted_history(conn, symbol: str, source_name: str, through: date, cutoff:
     return out
 
 
-def build_market_payload(conn, source_name: str, data_as_of: date, cutoff: datetime, universe_rows=None) -> dict:
-    """모든 AI가 공유하는 공통 시장 데이터. 결정적(deterministic)이어야 해시가 재현된다."""
-    rows = []
+def build_market_payload(conn, source_name: str, data_as_of: date, cutoff: datetime, universe_rows=None,
+                         max_excluded: int = 0) -> dict:
+    """모든 AI가 공유하는 공통 시장 데이터. 결정적(deterministic)이어야 해시가 재현된다.
+
+    확정 봉이 없는 투자 종목(격리 종목)은 max_excluded 개까지 이번 회차 투자 대상에서 빼고
+    "excluded" 로 공개한다. 벤치마크가 없거나 한도를 넘으면 예전처럼 중단한다.
+    """
+    rows, excluded = [], []
     for u in (universe_rows if universe_rows is not None else active_universe(conn)):
         hist = adjusted_history(conn, u["symbol"], source_name, data_as_of, cutoff)
         if not hist or hist[-1]["date"] != data_as_of:
+            if u["role"] == "investable" and len(excluded) < max(0, max_excluded):
+                excluded.append({"symbol": u["symbol"], "reason": f"no confirmed bar for {data_as_of.isoformat()}"})
+                continue
             raise DataIntegrityError(f"{u['symbol']}: no confirmed bar for {data_as_of}")
         closes = [h["close"] for h in hist]
         ind = indicators.compute(closes, [h["high"] for h in hist], [h["low"] for h in hist],
@@ -326,7 +383,7 @@ def build_market_payload(conn, source_name: str, data_as_of: date, cutoff: datet
     benchmark = [r for r in rows if r["role"] == "benchmark"]
     for r in rows:
         del r["role"]
-    return {
+    payload = {
         "schema_version": 1,
         "data_as_of": data_as_of.isoformat(),
         "price_basis": ("complete provider-reported histories, versioned at receipt; see per-symbol basis and volume unit"
@@ -335,6 +392,10 @@ def build_market_payload(conn, source_name: str, data_as_of: date, cutoff: datet
         "investable": investable,
         "benchmark": benchmark,
     }
+    if excluded:
+        # Only present when non-empty, so ordinary snapshot hashes are unchanged.
+        payload["excluded"] = excluded
+    return payload
 
 
 def store_snapshot(conn, payload: dict, data_as_of: date, cutoff: datetime) -> tuple[int, str]:

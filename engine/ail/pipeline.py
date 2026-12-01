@@ -136,15 +136,23 @@ def settle_through(conn, exp: dict, source, through: date, now: datetime, settin
         raise LabError(f"{exp['name']}: {exp['mode']} experiment cannot use {source.name} prices")
     symbols = settlement_symbols(conn, exp["id"])
     sync_sessions(conn, through - timedelta(days=550), through + timedelta(days=10))
+    last_valued = conn.execute(
+        "select max(s.session_date) as d from portfolio_snapshots s join portfolio_accounts a on a.id=s.account_id"
+        " where a.experiment_id=%s", (exp["id"],)).fetchone()["d"]
+    # The one-time benchmark purchase at the start session needs every open price,
+    # so quarantine is only allowed once the experiment has been valued at least once.
+    max_quarantined = settings.max_quarantined_symbols if last_valued is not None else 0
     with conn.transaction():
-        report = ingest(conn, source, symbols, through, now, settings.history_bars)
+        report = ingest(conn, source, symbols, through, now, settings.history_bars,
+                        max_quarantined=max_quarantined,
+                        max_history_gaps=settings.max_history_gaps)
+    # Quarantined symbols have no accepted bar for `through`; their pending orders
+    # expire instead of waiting forever, and holdings keep the last stored close.
+    unavailable = set(report.get("quarantined", {}).get("symbols", []))
     if through < exp["start_session"]:
         return {"ingest": report, "settled": []}
     settled = []
     first = exp["start_session"]
-    last_valued = conn.execute(
-        "select max(s.session_date) as d from portfolio_snapshots s join portfolio_accounts a on a.id=s.account_id"
-        " where a.experiment_id=%s", (exp["id"],)).fetchone()["d"]
     start = mc.next_session(last_valued) if last_valued else first
     for session in mc.sessions_between(start, through):
         with conn.transaction():
@@ -158,7 +166,7 @@ def settle_through(conn, exp: dict, source, through: date, now: datetime, settin
                 " limit 1", (exp["id"], exp["id"], session),
             ).fetchone():
                 portfolio.rebalance_equal_weight(conn, exp, session, source.name)
-            res = portfolio.settle_session(conn, exp, session, source.name)
+            res = portfolio.settle_session(conn, exp, session, source.name, unavailable)
             if res["state"] == "waiting":
                 raise DataIntegrityError(res["reason"])
             portfolio.value_session(conn, exp, session, source.name)
@@ -267,8 +275,8 @@ def run_decision_round(conn, exp: dict, session: date, now: datetime, source_nam
         return abort(f"experiment {exp['status']}")
     try:
         market = build_market_payload(conn, source_name, data_as_of, now,
-                                      universe_rows=candidates) if changes else build_market_payload(
-                                          conn, source_name, data_as_of, now)
+                                      universe_rows=candidates if changes else None,
+                                      max_excluded=settings.max_quarantined_symbols)
     except DataIntegrityError as exc:
         return abort(f"DATA_INTEGRITY: {exc}")
     snap_id, market_hash = store_snapshot(conn, market, data_as_of, now)

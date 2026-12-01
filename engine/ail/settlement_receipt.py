@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 
 from .common import D, LabError, cents
-from .config import DEFAULT_PARTICIPANTS, price_source_for_mode
+from .config import BENCHMARK_SYMBOL, DEFAULT_PARTICIPANTS, price_source_for_mode
 from .market_data import active_universe
 
 EXPECTED_ACCOUNTS = frozenset(
@@ -60,8 +60,23 @@ def settlement_receipt(conn, settings, session: date) -> dict:
         "select symbol, close from stock_prices where source=%s and trade_date=%s and symbol=any(%s)",
         (source, session, sorted(required)),
     ).fetchall()}
+    missing = required - prices.keys()
+    # The same bounded quarantine the ingest applied: a few investable symbols
+    # without an accepted bar are marked at their last stored close (as
+    # value_session does). The benchmark symbol is never excused.
+    max_quarantined = max(0, int(getattr(settings, "max_quarantined_symbols", 0) or 0))
+    quarantined = (missing if 0 < len(missing) <= max_quarantined and BENCHMARK_SYMBOL[0] not in missing
+                   else set())
+    marks = dict(prices)
+    if quarantined:
+        marks.update({row["symbol"]: D(row["close"]) for row in conn.execute(
+            "select distinct on (symbol) symbol, close from stock_prices"
+            " where source=%s and trade_date<%s and symbol=any(%s) order by symbol, trade_date desc",
+            (source, session, sorted(quarantined)),
+        ).fetchall()})
     detail.update(expected_price_count=len(required), price_count=len(prices),
-                  missing_price_symbols=sorted(required - prices.keys()))
+                  missing_price_symbols=sorted(missing), quarantined_symbols=sorted(quarantined))
+    unexcused_missing = sorted(missing - quarantined)
     detail["pending_orders"] = int(conn.execute(
         "select count(*) as n from orders o join portfolio_accounts a on a.id=o.account_id"
         " where a.experiment_id=%s and o.session_date<=%s and o.status='PENDING'",
@@ -76,6 +91,8 @@ def settlement_receipt(conn, settings, session: date) -> dict:
     if session < exp["start_session"]:
         # The existing pre-start job only ingests history; no valuation is due.
         detail.update(phase="pre_start_ingestion", expected_valuation_count=0)
+        # Ingest never quarantines before the first valuation, so neither does this.
+        detail["quarantined_symbols"] = []
         detail["verified"] = bool(required) and not (
             detail["missing_price_symbols"] or detail["missing_accounts"]
             or detail["invalid_accounts"] or detail["pending_orders"] or detail.get("reason"))
@@ -101,14 +118,15 @@ def settlement_receipt(conn, settings, session: date) -> dict:
         if row["snapshot_account_id"] is None:
             detail["missing_accounts"].append(label)
             continue
-        valid = not row["stale_marks"] and isinstance(row["holdings"], list)
+        stale = row["stale_marks"] or []
+        valid = set(stale) <= quarantined and isinstance(row["holdings"], list)
         quantity, value = {}, Decimal(0)
         try:
             for holding in row["holdings"] if isinstance(row["holdings"], list) else []:
                 symbol = holding["symbol"]
                 qty = D(holding["quantity"])
                 close = D(holding["close"])
-                if symbol in quantity or qty <= 0 or qty != int(qty) or prices.get(symbol) != close:
+                if symbol in quantity or qty <= 0 or qty != int(qty) or marks.get(symbol) != close:
                     valid = False
                 quantity[symbol] = int(qty)
                 mark = cents(qty * close)
@@ -128,6 +146,6 @@ def settlement_receipt(conn, settings, session: date) -> dict:
     detail["missing_accounts"] = sorted(set(detail["missing_accounts"]))
     detail["invalid_accounts"] = sorted(set(detail["invalid_accounts"]))
     detail["verified"] = bool(required) and not (
-        detail["missing_price_symbols"] or detail["missing_accounts"] or detail["invalid_accounts"]
+        unexcused_missing or detail["missing_accounts"] or detail["invalid_accounts"]
         or detail["pending_orders"] or detail.get("reason")) and detail["valuation_count"] == len(EXPECTED_ACCOUNTS)
     return detail

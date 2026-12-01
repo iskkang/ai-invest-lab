@@ -81,6 +81,13 @@ class Settings:
     max_output_tokens: int = field(default_factory=lambda: int(os.environ.get("AIL_MAX_OUTPUT_TOKENS", "4000")))
     llm_timeout_seconds: int = field(default_factory=lambda: int(os.environ.get("AIL_LLM_TIMEOUT", "120")))
     history_bars: int = field(default_factory=lambda: int(os.environ.get("AIL_HISTORY_BARS", "300")))
+    # A single investable symbol with bad or missing provider data no longer blocks
+    # the whole day: up to this many are quarantined (no new trades, marked at their
+    # last stored close). The benchmark symbol is never quarantined. 0 = old behavior.
+    max_quarantined_symbols: int = field(default_factory=lambda: int(os.environ.get("AIL_MAX_QUARANTINED_SYMBOLS", "5")))
+    # Older sessions a provider never published (e.g. both feeds lacking one half-day)
+    # are tolerated inside a history, recorded as evidence. The final session must exist.
+    max_history_gaps: int = field(default_factory=lambda: int(os.environ.get("AIL_MAX_HISTORY_GAPS", "3")))
     # 결정 실행 허용 구간(뉴욕 현지시각). 개장 전에 판단이 끝나야 다음 시가 체결이 공정하다.
     decision_earliest: str = field(default_factory=lambda: os.environ.get("AIL_DECISION_EARLIEST", "08:00"))
     decision_latest: str = field(default_factory=lambda: os.environ.get("AIL_DECISION_LATEST", "09:15"))

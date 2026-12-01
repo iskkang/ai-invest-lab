@@ -97,7 +97,8 @@ def test_aborted_round_does_not_apply_scheduled_universe(db, settings, source):
         settings.experiment_name, at(mc.previous_session(START), "18:00"),
     )
     assert change["effective_session"] == START
-    broken = ScriptedProvider({"claude": lambda _p: "invalid JSON"})
+    # Every participant fails, so the round is aborted (one failure alone only excludes that model).
+    broken = ScriptedProvider({k: (lambda _p: "invalid JSON") for k in ("gpt", "claude", "gemini", "deepseek")})
     result = run_daily(db, settings, source, broken, at(START, "08:30"))
     assert result["round"]["status"] == "aborted"
     assert _count(db, "select count(*) as n from universe_change_requests where status='scheduled'") == 1

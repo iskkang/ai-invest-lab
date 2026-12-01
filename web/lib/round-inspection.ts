@@ -30,11 +30,18 @@ export function inspectRound(d: Dataset | null, now = new Date()) {
     const proposed = valid ? (row?.actions.filter(actionable) ?? []) : [];
     const fills = valid ? (d?.trades.filter(x => x.decisionId === row?.id && x.tradeDate === today.date) ?? []) : [];
     const unfilled = valid ? (d?.rejected.filter(x => x.decisionId === row?.id && x.sessionDate === today.date) ?? []) : [];
-    return { id, row, valid, clock: clock?.time ?? null, hashed, proposed, fills, unfilled };
+    // A model whose call failed or whose answer was invalid sits the round out
+    // (no orders). Its failure must itself be recorded on time to count as such.
+    const excluded = Boolean(!valid && row && (row.status === "invalid" || row.status === "error") &&
+      timestamp && timestamp <= now && readDate && timestamp <= readDate &&
+      clock?.date === today.date && clock.time >= "08:00:00" && clock.time <= cutoff);
+    return { id, row, valid, excluded, clock: clock?.time ?? null, hashed, proposed, fills, unfilled };
   });
   const count = models.filter(m => m.valid).length;
+  const excludedCount = models.filter(m => m.excluded).length;
   const hashes = new Set(models.map(m => m.hashed).filter(Boolean));
-  const shared = count === 4 && hashes.size === 1 && models.every(m => m.hashed) && hashes.has(round?.snapshotHash ?? null);
+  const shared = count >= 1 && count + excludedCount === 4 && hashes.size === 1 &&
+    models.every(m => m.hashed || m.excluded) && hashes.has(round?.snapshotHash ?? null);
   const complete = (round?.status === "decided" || round?.status === "settled") && shared;
   const jobs = d?.dailyJobs?.filter(j => j.sessionDate === today.date) ?? [];
   const active = jobs.some(j => j.status === "running") || round?.status === "deciding" || round?.status === "created";
@@ -51,5 +58,5 @@ export function inspectRound(d: Dataset | null, now = new Date()) {
   else if (!slotPassed) state = "scheduled";
   else state = readAfterCutoff ? "missing" : "unverified";
 
-  return { date: today.date, state, round, models, count, shared, complete, readTime: read?.date === today.date ? read.time : null };
+  return { date: today.date, state, round, models, count, excludedCount, shared, complete, readTime: read?.date === today.date ? read.time : null };
 }

@@ -15,7 +15,8 @@ def decision_receipt(conn, settings, session: date) -> dict:
         (settings.experiment_name, settings.mode, session),
     ).fetchone()
     detail = {"session": session.isoformat(), "verified": False,
-              "round_id": None, "round_status": "missing", "valid_model_ids": []}
+              "round_id": None, "round_status": "missing", "valid_model_ids": [],
+              "excluded_model_ids": []}
     if row is None:
         return detail
     lo = mc.ny_time(session, settings.decision_earliest)
@@ -28,10 +29,18 @@ def decision_receipt(conn, settings, session: date) -> dict:
     valid = sorted(d["ai_model_id"] for d in decisions
                    if d["status"] == "valid" and d["parsed_type"] == "object"
                    and d["completed_at"] is not None and lo <= d["completed_at"] <= hi)
+    # A participant that failed is excluded from the round, not hidden: its own
+    # recorded failure (invalid reply or call error) must be saved in the window.
+    excluded = sorted(d["ai_model_id"] for d in decisions
+                      if d["status"] in ("invalid", "error")
+                      and d["completed_at"] is not None and lo <= d["completed_at"] <= hi)
+    ids = [d["ai_model_id"] for d in decisions]
     return {**detail, "round_id": row["id"], "round_status": row["status"],
-            "valid_model_ids": valid, "verified": (
+            "valid_model_ids": valid, "excluded_model_ids": excluded, "verified": (
                 row["status"] in ("decided", "settled") and row["snapshot_id"] is not None
                 and row["data_as_of"] == mc.previous_session(session)
                 and lo <= row["decision_at"] <= hi and len(decisions) == 4
-                and len(valid) == 4 and set(valid) == OFFICIAL_MODEL_IDS
+                and len(set(ids)) == 4 and set(ids) == OFFICIAL_MODEL_IDS
+                and len(valid) >= 1 and set(valid) | set(excluded) == OFFICIAL_MODEL_IDS
+                and not set(valid) & set(excluded)
             )}

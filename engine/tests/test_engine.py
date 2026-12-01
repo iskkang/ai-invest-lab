@@ -169,24 +169,41 @@ def test_07_holiday_and_weekend_do_nothing(db, settings, source):
     lambda p: orders_json(p, [("ZZZZ", "BUY", 1)]),                             # 없는 종목
     lambda p: LLMResult("error", error="HTTP 503"),                              # 호출 실패
 ])
-def test_08_one_bad_ai_blocks_whole_round(db, settings, source, failure):
+def test_08_one_bad_ai_sits_out_and_the_others_trade(db, settings, source, failure):
     prov = ScriptedProvider({"claude": failure,
                              "gpt": lambda p: orders_json(p, [("AAPL", "BUY", 10)])})
     day(db, settings, source, prov, START)
     rnd = db.execute("select * from experiment_rounds where session_date=%s", (START,)).fetchone()
-    assert rnd["status"] == "aborted" and "PARTICIPANT_FAILURE" in rnd["abort_reason"]
-    ai_orders = count(db, "select count(*) as n from orders where round_id=%s", rnd["id"])
-    assert ai_orders == 0
-    assert count(db, "select count(*) as n from trades t join portfolio_accounts a on a.id=t.account_id where a.kind='ai'") == 0
+    assert rnd["status"] in ("decided", "settled") and rnd["abort_reason"] is None
+    claude = db.execute("select d.status, d.error, d.parsed from ai_decisions d where d.round_id=%s"
+                        " and d.ai_model_id='claude'", (rnd["id"],)).fetchone()
+    assert claude["status"] in ("invalid", "error") and claude["error"] and claude["parsed"] is None
+    # No inaccurate trade: the failing model gets no orders and simply holds cash.
+    assert count(db, "select count(*) as n from orders where account_id=%s", acct(db, "claude")) == 0
+    assert count(db, "select count(*) as n from trades where account_id=%s", acct(db, "claude")) == 0
+    assert count(db, "select count(*) as n from trades where account_id=%s and symbol='AAPL'", acct(db, "gpt")) == 1
+    snap = db.execute("select cash, equity from portfolio_snapshots where account_id=%s and session_date=%s",
+                      (acct(db, "claude"), START)).fetchone()
+    assert snap["cash"] == snap["equity"]
+    assert db.execute("select 1 from audit_logs where action='round.participants_excluded' and entity_id=%s",
+                      (str(rnd["id"]),)).fetchone()
     # 성공한 모델의 응답과 실패한 요청 모두 기록
     st = {r["ai_model_id"]: r["status"] for r in db.execute("select ai_model_id, status from ai_decisions").fetchall()}
     assert st["gpt"] == "valid" and st["claude"] in ("invalid", "error")
     assert count(db, "select count(*) as n from api_usage") == 4
-    # 이미 중단된 회차는 다시 호출하지 않는다
+    # 같은 세션 회차는 다시 호출하지 않는다(실패한 모델에 재시도 기회 없음)
     calls = len(prov.calls)
     exp = db.execute("select * from experiments").fetchone()
     run_decision_round(db, exp, START, at(START, "08:40"), "demo", prov, settings)
     assert len(prov.calls) == calls
+
+
+def test_08b_round_aborts_only_when_every_ai_fails(db, settings, source):
+    bad = lambda p: "Sure! I would buy AAPL."
+    day(db, settings, source, ScriptedProvider({m: bad for m in ("gpt", "claude", "gemini", "deepseek")}), START)
+    rnd = db.execute("select * from experiment_rounds where session_date=%s", (START,)).fetchone()
+    assert rnd["status"] == "aborted" and "PARTICIPANT_FAILURE" in rnd["abort_reason"]
+    assert count(db, "select count(*) as n from orders where round_id=%s", rnd["id"]) == 0
 
 
 # 9. 데이터 오류가 가짜 수익률로 이어지지 않는지
@@ -456,4 +473,5 @@ def test_model_response_quality_and_transient_retry_are_recorded(db, settings, s
     assert rows["deepseek"]["retry_count"]==0 and rows["deepseek"]["invalid_response_count"]==0
     assert tries["openai/gpt-4.1-mini"]==2
     assert tries["anthropic/claude-sonnet-5.5"]==1
-    assert db.execute("select status from experiment_rounds").fetchone()["status"]=="aborted"
+    # Claude's invalid reply only excludes Claude; the round itself proceeds.
+    assert db.execute("select status from experiment_rounds").fetchone()["status"] in ("decided","settled")

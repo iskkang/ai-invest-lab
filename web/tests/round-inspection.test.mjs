@@ -39,3 +39,15 @@ test("never infer a missing round from stale data or on an NYSE holiday", () => 
   assert.equal(inspectRound(d, now).state, "running");
   assert.equal(inspectRound(null, new Date("2026-11-26T14:41:00Z")).state, "closed");
 });
+test("a model with an on-time failed answer sits out; the other three still form a recorded round", () => {
+  const d = fixtureRound("recorded");
+  Object.assign(d.decisions[3], {status: "invalid", parsedActions: false, actions: [], marketHash: null});
+  const r = inspectRound(d, fixtureNow);
+  assert.equal(r.count, 3);
+  assert.equal(r.excludedCount, 1);
+  assert.equal(r.models[3].excluded, true);
+  assert.equal(r.shared, true);
+  assert.equal(r.state, "recorded");
+  d.decisions[3].completedAt = "2026-11-27T14:45:00Z";   // failure recorded after the cutoff does not count
+  assert.equal(inspectRound(d, fixtureNow).state, "unverified");
+});

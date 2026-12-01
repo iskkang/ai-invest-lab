@@ -34,7 +34,9 @@ def test_job_green_is_not_proof_of_saved_round():
         ({**ROW, "status": "aborted"}, DECISIONS),
         (ROW, DECISIONS[:-1]),
         (ROW, DECISIONS[:-1] + [DECISIONS[0]]),
-        (ROW, DECISIONS[:-1] + [{**DECISIONS[-1], "status": "invalid"}]),
+        (ROW, [{**d, "status": "invalid"} for d in DECISIONS]),                # nobody valid
+        (ROW, DECISIONS[:-1] + [{**DECISIONS[-1], "status": "invalid", "completed_at": None}]),
+        (ROW, DECISIONS[:-1] + [{**DECISIONS[-1], "status": "error", "completed_at": END.replace(minute=16)}]),
         (ROW, DECISIONS[:-1] + [{**DECISIONS[-1], "parsed_type": None}]),
         (ROW, DECISIONS[:-1] + [{**DECISIONS[-1], "completed_at": END.replace(minute=16)}]),
         ({**ROW, "snapshot_id": None}, DECISIONS),
@@ -42,3 +44,13 @@ def test_job_green_is_not_proof_of_saved_round():
     ]
     for row, decisions in bad_cases:
         assert decision_receipt(database(row, decisions), SETTINGS, SESSION)["verified"] is False
+
+
+def test_failed_participant_is_excluded_not_hidden():
+    """One model's invalid reply or call error no longer voids the official round."""
+    for status in ("invalid", "error"):
+        r = decision_receipt(database(ROW, DECISIONS[:-1] + [{**DECISIONS[-1], "status": status,
+                                                                "parsed_type": None}]), SETTINGS, SESSION)
+        assert r["verified"] is True
+        assert r["valid_model_ids"] == ["claude", "gemini", "gpt"]
+        assert r["excluded_model_ids"] == ["deepseek"]

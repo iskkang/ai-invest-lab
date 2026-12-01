@@ -18,7 +18,13 @@ const copy: Record<RoundState, [string, string]> = {
 
 export function TodayRound({ data, now, fixture = false }: { data: Dataset | null; now?: Date; fixture?: boolean }) {
   const r = inspectRound(data, now);
-  const [title, description] = copy[r.state];
+  let [title, description] = copy[r.state];
+  if (r.complete && r.excludedCount > 0) {
+    const out = r.excludedCount === 1 ? "One model" : r.excludedCount + " models";
+    title = r.state === "hold" ? "Valid models held" : r.count + " of 4 decisions recorded";
+    description = out + " sat this round out after a failed or invalid answer and placed no orders. " +
+      "The other decisions were saved by the cutoff using one shared snapshot.";
+  }
   const Signal = r.complete ? Check : r.state === "closed" || r.state === "scheduled" ? CalendarClock : r.state === "running" ? Radio : TriangleAlert;
   return <section className={s.panel} aria-labelledby="today-round-title">
     <header className={s.header}>
@@ -37,7 +43,7 @@ export function TodayRound({ data, now, fixture = false }: { data: Dataset | nul
       <ol className={s.models}>
         {r.models.map(m => <li key={m.id} className={s.model}>
           <div className={s.modelHead}><h3>{MODEL_LABELS[m.id]}</h3><span>{m.valid && m.clock ? m.clock + " ET" : "—"}</span></div>
-          {!m.valid ? <p className={s.empty}>{m.row?.status === "invalid" || m.row?.status === "error" ? "Decision failed validation" : "No verified decision"}</p> :
+          {!m.valid ? <p className={s.empty}>{m.excluded ? "Sat out · answer failed validation, no orders" : m.row?.status === "invalid" || m.row?.status === "error" ? "Decision failed validation" : "No verified decision"}</p> :
             !m.proposed.length ? <p className={s.empty}><b>Hold</b> · No trade proposed</p> :
               <ul className={s.actions}>{m.proposed.map((a,i) => {
                 const fill = m.fills.find(f => f.symbol === a.symbol && f.side === a.action);

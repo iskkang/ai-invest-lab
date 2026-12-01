@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-01",
+    "publishedAt": "2026-12-01T22:15:11.000Z",
+    "title": "Chip stocks jump 4.7% as the S&P 500 closes above 7,400",
+    "summary": "The Nasdaq rose 1.31% as Nvidia and fellow chipmakers extended their rebound. Roughly as many S&P 500 stocks fell as rose, even as industrials edged out technology for the sector lead.",
+    "close": "The S&P 500 finished Tuesday at 7,404.20, up 0.81%, and the Nasdaq Composite gained 1.31% to 24,800.05. The Russell 2000 added 14.80 points to 2,766.06. Cboe’s final regular-session spot VIX reading was 19.26, down from 21.96 on Monday. S&P 500 options were pricing in smaller swings over the next month.",
+    "drivers": "The Philadelphia Semiconductor Index rose 4.7%. Nvidia gained 2.8% and Cerebras jumped 17% after the two announced a multiyear partnership that pairs Nvidia systems for reading prompts with Cerebras chips for generating responses. Gains extended beyond chips, with industrials up 1.76%. But only six of the S&P’s eleven sectors finished higher. Treasury yields rose as October job openings surprised to the upside, leaving investors to weigh a resilient economy against the prospect of higher interest rates.",
+    "review": "Monday’s outlook called for large caps to hold their gains above 7,297.49. Tuesday cleared that level and the 7,344.73 threshold for a broader advance. The breadth test remains inconclusive: Reuters reported a roughly even split between rising and falling S&P stocks, too close to establish the required majority. The price call held up, but the evidence for broader participation is mixed.",
+    "outlook": "For Wednesday, December 2, the base case is that the rebound holds if the S&P 500 stays above Monday’s 7,344.73 close. A finish above Tuesday’s 7,404.20 with more S&P constituents advancing than declining would confirm that buying is spreading beyond the leaders. A close below 7,344.73 would erase Tuesday’s gain and invalidate that near-term view.",
+    "sources": [
+      {
+        "name": "Associated Press — December 1 closing levels",
+        "url": "https://apnews.com/article/75aba9fb5759b3e8046092cf4f69f3f3"
+      },
+      {
+        "name": "Reuters — December 1 closing report and market breadth",
+        "url": "https://www.reuters.com/business/wall-st-futures-gain-ai-stocks-extend-recovery-2026-12-01/"
+      },
+      {
+        "name": "Cboe — spot VIX and previous close",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "Cboe — VIX index methodology and dissemination hours",
+        "url": "https://cdn.cboe.com/api/global/us_indices/governance/Volatility_Index_Methodology_Cboe_Volatility_Index.pdf"
+      },
+      {
+        "name": "Cerebras — December 1 partnership announcement",
+        "url": "https://www.cerebras.ai/press-release/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference"
+      },
+      {
+        "name": "NYSE — trading calendar",
+        "url": "https://www.nyse.com/trade/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-11-30",
     "publishedAt": "2026-11-30T22:21:58.384Z",
     "title": "Alphabet lifts the Nasdaq 1.45% while most S&P 500 stocks fall",

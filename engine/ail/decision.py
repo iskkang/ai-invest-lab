@@ -157,7 +157,11 @@ def validate(text: str, ctx: dict) -> ValidatedDecision:
             raise InvalidDecision(f"duplicate symbol: {sym}")
         seen.add(sym)
         if a["action"] == "HOLD" and a["quantity"] != 0:
-            raise InvalidDecision(f"HOLD with non-zero quantity: {sym}")
+            # HOLD never creates an order, so its quantity has no economic effect.
+            # Models often echo the held share count here; normalize it rather than
+            # voiding the reply (and, with it, the whole round). raw_response keeps
+            # the original text for audit.
+            a["quantity"] = 0
         if a["action"] != "HOLD" and not (1 <= a["quantity"] <= MAX_QTY):
             raise InvalidDecision(f"abnormal quantity for {sym}: {a['quantity']}")
 

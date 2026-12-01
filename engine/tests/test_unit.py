@@ -174,7 +174,6 @@ def _doc(actions, **over):
     (_doc([("AAPL", "BUY", 1), ("AAPL", "SELL", 1)]), "duplicate symbol"),
     (_doc([("AAPL", "BUY", 0)]), "abnormal quantity"),
     (_doc([("AAPL", "BUY", 5_000_000)]), "abnormal quantity"),
-    (_doc([("AAPL", "HOLD", 3)]), "HOLD"),
     (_doc([], data_as_of="2026-11-21"), "data_as_of"),
     (_doc([], participant_id="claude"), "participant_id"),
     (_doc([("AAPL", "BUY", 1.5)]), "schema"),
@@ -182,6 +181,13 @@ def _doc(actions, **over):
 def test_invalid_responses_are_rejected(text, msg):
     with pytest.raises(InvalidDecision, match=msg):
         validate(text, CTX)
+
+
+def test_hold_with_quantity_is_a_hold_not_an_invalid_reply():
+    """2026-12-01: deepseek echoed its AAPL share count on a HOLD and voided the round."""
+    v = validate(_doc([("AAPL", "HOLD", 10), ("MSFT", "BUY", 5)]), CTX)
+    assert [(o.symbol, o.side, o.quantity) for o in v.orders] == [("MSFT", "BUY", 5)]
+    assert v.parsed["actions"][0] == {**v.parsed["actions"][0], "action": "HOLD", "quantity": 0}
 
 
 def test_economic_violations_become_order_rejections():

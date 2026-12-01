@@ -241,6 +241,17 @@ def _packet(conn, exp, account, participant_id, session, data_as_of, decision_at
     })
 
 
+# An aborted round placed no orders. These causes can clear within the same pre-open
+# window (a model's bad reply, a data problem since fixed, a failed commit), so the
+# next scheduled dispatch may try again. Budget, context and cutoff aborts are final.
+RETRYABLE_ABORTS = ("PARTICIPANT_FAILURE", "DATA_INTEGRITY", "ROUND_COMMIT_FAILED")
+MAX_ROUND_ATTEMPTS = 3
+
+
+def retryable_abort(reason: str | None, attempts: int) -> bool:
+    return attempts < MAX_ROUND_ATTEMPTS and (reason or "").startswith(RETRYABLE_ABORTS)
+
+
 def run_decision_round(conn, exp: dict, session: date, now: datetime, source_name: str, provider,
                        settings: Settings) -> dict:
     """session 시가 체결을 위한 판단 회차. 동일 세션 회차는 한 번만 만들어진다(UNIQUE)."""
@@ -250,10 +261,16 @@ def run_decision_round(conn, exp: dict, session: date, now: datetime, source_nam
     if source_name != expected_source:
         raise LabError(f"{exp['name']}: {exp['mode']} experiment cannot use {source_name} prices")
     data_as_of = mc.previous_session(session)
-    existing = conn.execute("select * from experiment_rounds where experiment_id=%s and session_date=%s",
-                            (exp["id"], session)).fetchone()
-    if existing:
-        return {"round_id": existing["id"], "status": existing["status"], "note": "already exists (no re-run)"}
+    attempts = conn.execute(
+        "select * from experiment_rounds where experiment_id=%s and session_date=%s order by id",
+        (exp["id"], session)).fetchall()
+    live = [r for r in attempts if r["status"] != "aborted"]
+    if live:
+        return {"round_id": live[0]["id"], "status": live[0]["status"], "note": "already exists (no re-run)"}
+    previous = attempts[-1] if attempts else None
+    if previous is not None and not retryable_abort(previous["abort_reason"], len(attempts)):
+        return {"round_id": previous["id"], "status": "aborted", "note": "aborted round is final (no re-run)",
+                "reason": previous["abort_reason"]}
     open_at, _, _ = mc.session_times(session)
     if now >= open_at:
         raise LabError("decision after market open is not allowed (fill price would be known)")
@@ -265,6 +282,12 @@ def run_decision_round(conn, exp: dict, session: date, now: datetime, source_nam
         rnd = conn.execute("insert into experiment_rounds(experiment_id, session_date, decision_at, data_as_of, status)"
                            " values (%s,%s,%s,%s,'created') returning *", (exp["id"], session, now, data_as_of)).fetchone()
     rid = rnd["id"]
+    if previous is not None:
+        # Every model is asked again on a fresh snapshot of the same completed
+        # session; no model sees its own aborted reply (own history is < session).
+        audit(conn, "engine", "round.retry", "experiment_rounds", rid,
+              {"previous_round_id": previous["id"], "previous_reason": previous["abort_reason"],
+               "attempt": len(attempts) + 1})
 
     def abort(reason):
         conn.execute("update experiment_rounds set status='aborted', abort_reason=%s where id=%s", (reason, rid))
@@ -469,6 +492,13 @@ def run_daily(conn, settings: Settings, source, provider, now: datetime) -> dict
                     return {**out, "_status": "skipped",
                             "reason": "decision cutoff passed during pre-decision preparation"}
                 out["round"] = run_decision_round(conn, fresh, today, decision_now, source.name, provider, settings)
+                rnd = out["round"]
+                if rnd.get("status") == "aborted" and "note" not in rnd:
+                    # An aborted round is not a successful daily decision. Recording the
+                    # job as failed lets the next in-window dispatch retry (job_runs_once
+                    # only blocks running/succeeded keys); run_decision_round decides
+                    # whether the abort cause is retryable.
+                    out["_status"] = "failed"
             return out
 
         return _job(conn, "daily_decision", today.isoformat(), body)

@@ -11,6 +11,7 @@ import pytest
 
 from ail import admin, market_calendar as mc
 from ail.common import D, DataIntegrityError, LabError, sha256
+from ail.decision_receipt import decision_receipt
 from ail.llm import LLMResult, OpenRouterProvider
 from ail.pipeline import bootstrap, run_daily, run_decision_round, run_settle, settle_through
 from ail.sources import Bar, DemoSource
@@ -475,3 +476,44 @@ def test_model_response_quality_and_transient_retry_are_recorded(db, settings, s
     assert tries["anthropic/claude-sonnet-5.5"]==1
     # Claude's invalid reply only excludes Claude; the round itself proceeds.
     assert db.execute("select status from experiment_rounds").fetchone()["status"] in ("decided","settled")
+
+
+def test_08c_aborted_round_is_retried_in_window_and_stays_in_audit(db, settings, source):
+    """2026-12-01: an aborted round blocked every later in-window dispatch as 'already run'."""
+    bad = ScriptedProvider({m: (lambda p: "Sure! I would buy AAPL.") for m in ("gpt", "claude", "gemini", "deepseek")})
+    first = run_daily(db, settings, source, bad, at(START, "08:17"))
+    assert first["status"] == "failed" and first["round"]["status"] == "aborted"
+
+    good = ScriptedProvider({"gpt": lambda p: orders_json(p, [("AAPL", "BUY", 10)])})
+    second = run_daily(db, settings, source, good, at(START, "08:37"))
+    assert second["status"] == "succeeded" and second["round"]["status"] == "decided"
+    rounds = db.execute("select id, status from experiment_rounds where session_date=%s order by id",
+                        (START,)).fetchall()
+    assert [r["status"] for r in rounds] == ["aborted", "decided"]
+    retry = db.execute("select detail from audit_logs where action='round.retry'").fetchone()["detail"]
+    assert retry["previous_round_id"] == rounds[0]["id"] and retry["attempt"] == 2
+    # The retried models never see their own aborted reply for the same session.
+    packet = good.calls[0][1]
+    assert all(r["session_date"] < START.isoformat() for r in packet["own_recent_decisions"])
+    # The official round is the decided attempt; a later dispatch does not run again.
+    assert decision_receipt(db, settings, START)["round_id"] == rounds[1]["id"]
+    third = run_daily(db, settings, source, good, at(START, "08:57"))
+    assert third["status"] == "duplicate"
+    run_settle(db, settings, source, at(START, "17:30"))
+    assert count(db, "select count(*) as n from trades where account_id=%s", acct(db, "gpt")) == 1
+
+
+def test_08d_retry_is_bounded_by_cause_attempts_and_cutoff(db, settings, source):
+    bad = ScriptedProvider({m: (lambda p: "nope") for m in ("gpt", "claude", "gemini", "deepseek")})
+    for minute in ("08:10", "08:20", "08:30"):
+        run_daily(db, settings, source, bad, at(START, minute))
+    run_daily(db, settings, source, bad, at(START, "08:40"))           # 4th dispatch: attempt cap reached
+    assert count(db, "select count(*) as n from experiment_rounds where session_date=%s", START) == 3
+    exp = db.execute("select * from experiments").fetchone()
+    late = run_decision_round(db, exp, NEXT, at(NEXT, "08:10"), "demo", bad, settings)
+    assert late["status"] == "aborted"
+    with pytest.raises(LabError, match="cutoff"):                       # no retry after 09:15 ET
+        run_decision_round(db, exp, NEXT, at(NEXT, "09:20"), "demo", ScriptedProvider(), settings)
+    db.execute("update experiment_rounds set abort_reason='BUDGET_BLOCK: test' where id=%s", (late["round_id"],))
+    final = run_decision_round(db, exp, NEXT, at(NEXT, "08:30"), "demo", ScriptedProvider(), settings)
+    assert final["note"] == "aborted round is final (no re-run)"

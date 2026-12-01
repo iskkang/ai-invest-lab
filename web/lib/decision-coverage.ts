@@ -52,7 +52,13 @@ export function recentDecisionCoverage(
         x.status === "valid" && x.dataAsOf === round.dataAsOf && x.dataAsOf < date &&
         models.includes(x.aiId) && Array.isArray(x.actions));
       const count = new Set(rows.map(x => x.aiId)).size;
-      if (count === models.length && rows.length === models.length) {
+      // A model with a recorded failed or invalid answer sat this round out.
+      const failed = d.decisions.filter(x => x.roundId === round.id && x.sessionDate === date &&
+        (x.status === "invalid" || x.status === "error") && models.includes(x.aiId));
+      const sat = new Set(failed.map(x => x.aiId));
+      const accounted = count >= 1 && rows.length === count && failed.length === sat.size &&
+        count + sat.size === models.length && !rows.some(x => sat.has(x.aiId));
+      if (accounted) {
         // Empty action lists are a valid decision to make no trades. Rejected
         // trade instructions are still BUY/SELL decisions, not all-HOLD.
         const hold = rows.every(x => x.actions.every(a => a.action === "HOLD"));

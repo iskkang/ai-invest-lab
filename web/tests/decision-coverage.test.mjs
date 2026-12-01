@@ -45,3 +45,9 @@ test("NY clock uses EDT in summer and remains on the previous date after UTC mid
   assert.equal(result({...summer,generatedAt:"2026-07-06T13:16:00Z"},"2026-07-06T13:16:00Z")[0].status,"missed");
   assert.equal(result({generatedAt:"2026-11-25T00:05:00Z"},"2026-11-25T00:05:00Z")[0].date,date);
 });
+test("one recorded failed model sits out; three valid decisions still make a recorded day", () => {
+  const decisions = [...rows.slice(0,3), {...rows[3], status:"invalid", actions:[]}];
+  assert.deepEqual(result({rounds:[round], decisions})[0], {date,status:"hold",models:3});
+  const allBad = rows.map(x => ({...x, status:"error"}));
+  assert.equal(result({rounds:[round], decisions:allBad})[0].status, "unverified");
+});

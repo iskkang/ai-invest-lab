@@ -368,8 +368,16 @@ def run_decision_round(conn, exp: dict, session: date, now: datetime, source_nam
                  estimates[ai_id], res.cost_usd, provider.is_demo,
                  max(res.invalid_response_count, int(status == "invalid")), res.retry_count))
 
-    if failures:
+    # A participant whose call fails or whose reply is invalid sits this round out:
+    # no orders for its account (it simply holds), its failed decision row stays as
+    # evidence, and the others trade as decided. Only when nobody produced a valid
+    # decision is the round aborted.
+    if not validated:
         return abort("PARTICIPANT_FAILURE: " + "; ".join(failures))
+    excluded = sorted(ai_id for ai_id in results if ai_id not in validated)
+    if excluded:
+        audit(conn, "engine", "round.participants_excluded", "experiment_rounds", rid,
+              {"excluded": excluded, "failures": failures})
 
     # A round may start inside the allowed window but finish after the cutoff.
     # The passed `now` is the start timestamp (also used in historical tests),
@@ -384,6 +392,8 @@ def run_decision_round(conn, exp: dict, session: date, now: datetime, source_nam
             # Aborted rounds leave requests scheduled for the next valid session.
             universe.apply_for_round(conn, changes, rid, session)
             for p in participants:
+                if p["ai_id"] not in validated:
+                    continue  # excluded this round: no orders, the account holds
                 for intent in validated[p["ai_id"]].orders:
                     rejected = intent.status == "REJECTED"
                     conn.execute(
@@ -399,8 +409,11 @@ def run_decision_round(conn, exp: dict, session: date, now: datetime, source_nam
         # A failed queue application or order commit must not strand a deciding round.
         # The transaction rolls back both membership edits and the benchmark trigger.
         return abort(f"ROUND_COMMIT_FAILED: {type(exc).__name__}")
-    return {"round_id": rid, "status": "decided", "snapshot_hash": market_hash,
-            "orders": {k: len(v.orders) for k, v in validated.items()}}
+    out = {"round_id": rid, "status": "decided", "snapshot_hash": market_hash,
+           "orders": {k: len(v.orders) for k, v in validated.items()}}
+    if excluded:
+        out["excluded"] = {"model_ids": excluded, "failures": failures}
+    return out
 
 
 # ─────────────────────────────── 작업 단위

@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-02",
+    "publishedAt": "2026-12-02T22:11:35.000Z",
+    "title": "Two-thirds of S&P 500 stocks rise as Nvidia weighs on the index",
+    "summary": "About two-thirds of S&P 500 stocks gained on Wednesday, yet the index slipped 2.94 points. Small caps rose and expected volatility fell as the Nasdaq ended a three-day rally.",
+    "close": "The S&P 500 closed at 7,401.26, down 0.04%, and the Nasdaq Composite fell 0.45% to 24,689.01. The Dow gained 321.99 points to 51,257.32, while the Russell 2000 rose to 2,781.24 from 2,766.06. Cboe’s spot VIX ended at 18.38, down 0.88 point from Tuesday’s 19.26. S&P 500 options priced in smaller swings over the next month even as the index edged lower.",
+    "drivers": "Nvidia shares fell after congressional leaders criticized CEO Jensen Huang’s answers at Tuesday’s hearing. A decline in a company of Nvidia’s size carries enough weight to offset gains across many smaller S&P members. The economic picture was mixed ahead of Friday’s federal jobs report. ADP estimated that private employers added 76,000 jobs in November, while oil prices rose and the 10-year Treasury yield reached 5.08%.",
+    "review": "Tuesday’s base case held. The S&P 500 stayed above the 7,344.73 closing threshold, and advancing stocks outnumbered decliners as anticipated in the broadening scenario. But the index finished 2.94 points short of the second requirement, a close above 7,404.20. Buying spread to more stocks without producing the higher close needed for full confirmation.",
+    "outlook": "For Thursday, December 3, the base case is that gains outside the largest technology stocks can sustain the rebound while the S&P 500 closes above 7,344.73. A finish above 7,404.20 with a majority of constituents rising again would confirm that broader buying is lifting the index. A close below 7,344.73 would invalidate the rebound scenario even if small caps continue to gain.",
+    "sources": [
+      {
+        "name": "Associated Press — December 2 closing levels and breadth",
+        "url": "https://apnews.com/article/c1173ba9d2de1ad739902e9b68c62b5e"
+      },
+      {
+        "name": "Reuters — December 2 markets and Treasury yields",
+        "url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-12-02/"
+      },
+      {
+        "name": "Cboe — spot VIX and previous close",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "ADP — November private employment report",
+        "url": "https://mediacenter.adp.com/2026-12-02-ADP-National-Employment-Report-Private-Sector-Employment-Increased-by-76%2C000-Jobs-in-November"
+      },
+      {
+        "name": "NYSE — hours and trading calendar",
+        "url": "https://www.nyse.com/trade/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-12-01",
     "publishedAt": "2026-12-01T22:15:11.000Z",
     "title": "Chip stocks jump 4.7% as the S&P 500 closes above 7,400",

@@ -1,5 +1,45 @@
 [
   {
+    "date": "2026-12-03",
+    "publishedAt": "2026-12-03T22:12:03.000Z",
+    "title": "Nasdaq rises as AMD gains 7.2% and Nvidia slips after Senate hearing",
+    "summary": "AMD’s rally helped chip stocks recover while Nvidia ended lower after its chief executive testified on export controls. The S&P 500 eked out a gain, while the Dow and small caps slipped ahead of Friday’s jobs report.",
+    "close": "The S&P 500 finished at 7,405.98, up 4.72 points or 0.06%. The Nasdaq Composite gained 0.34% to 24,773.02. The Dow fell 0.20% to 51,156.87 and the Russell 2000 lost 2.54 points to 2,778.70. Cboe’s spot VIX edged up from 18.38 to 18.46, leaving expected 30-day volatility little changed.",
+    "drivers": "The Senate Banking Committee questioned Nvidia CEO Jensen Huang about US export controls. Nvidia recovered part of its early loss and finished down 0.8%, while rival AMD gained 7.2%. That split helps explain how the Nasdaq could rise despite weakness in one of its largest companies. Participation looked uneven late in the morning, when MarketWatch counted 3,964 declining issues against 2,699 advancing across the NYSE and Nasdaq combined.",
+    "review": "Wednesday’s base case held at the index level. The S&P 500 finished above 7,344.73 and cleared the 7,404.20 confirmation threshold by 1.78 points. The second test required a majority of S&P 500 constituents to rise by the close. The available breadth count covered two exchanges earlier in the day, so that condition remains unverified.",
+    "outlook": "For Friday, December 4, the November US jobs report is due at 8:30 a.m. Eastern. If the S&P 500 holds 7,404.20 after the release, the base case is that large caps retain their recent gains. A close above Thursday’s 7,405.98 with more S&P stocks rising than falling would confirm wider participation. A finish below 7,344.73 would invalidate the rebound case.",
+    "sources": [
+      {
+        "name": "Associated Press — December 3 closing levels",
+        "url": "https://apnews.com/article/0db2db40f8cd6c091c4a099bd5dea407"
+      },
+      {
+        "name": "The Wall Street Journal — closing report and chip stocks",
+        "url": "https://www.wsj.com/finance/stocks/u-s-stocks-mixed-after-nvidia-ceos-senate-testimony-e08c4470"
+      },
+      {
+        "name": "MarketWatch — December 3 late-morning exchange breadth",
+        "url": "https://www.marketwatch.com/livecoverage/stock-market-today-dow-nasdaq-s-p-500-cybersecruity-encryption-warning-jensen-huang-public-hearing/card/stock-indexes-are-mixed-but-market-breadth-is-firmly-negative-9NTfkbTkhWb1J98UKoSQ"
+      },
+      {
+        "name": "Cboe — VIX spot index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "Senate Banking Committee — export controls hearing",
+        "url": "https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls"
+      },
+      {
+        "name": "US Bureau of Labor Statistics — December release schedule",
+        "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm"
+      },
+      {
+        "name": "NYSE — trading calendar and hours",
+        "url": "https://www.nyse.com/trade/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-12-02",
     "publishedAt": "2026-12-02T22:11:35.000Z",
     "title": "Two-thirds of S&P 500 stocks rise as Nvidia weighs on the index",

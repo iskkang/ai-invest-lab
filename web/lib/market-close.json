@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-04",
+    "publishedAt": "2026-12-04T22:20:44.000Z",
+    "title": "AI selloff erases the S&P 500’s weekly gain even as most members rise",
+    "summary": "Nvidia dragged the S&P 500 lower and the Nasdaq lost 2.37% as investors reassessed demand for AI infrastructure. More S&P 500 stocks rose than fell, even as the index gave up its gains for the week.",
+    "close": "The S&P 500 shed 108.91 points to close at 7,297.07, down 1.47% for the day and just 0.42 point below last Friday. The Nasdaq Composite closed at 24,186.78, still up 0.2% for the week. Cboe’s spot VIX rose 3.21 points to 21.67 from Thursday’s 18.46. Options prices reflected higher expected volatility over the coming month despite gains in a majority of S&P 500 constituents.",
+    "drivers": "The Wall Street Journal reported that OpenAI was running behind its internal revenue targets. For chipmakers, that raised a question about how quickly their customers could earn back what they spend on data centers. Nvidia was the biggest drag on the index. Treasury yields eased after the Bureau of Labor Statistics reported that US nonfarm payrolls fell by 6,000 in November and unemployment stood at 4.0%.",
+    "review": "Thursday’s rebound outlook failed its price test. The S&P 500 closed below the 7,404.20 level it needed to hold after the jobs report and 47.66 points below the explicit invalidation level of 7,344.73. More members advanced than declined, meeting the breadth condition, but the index also needed to close above 7,405.98 to confirm a broad advance.",
+    "outlook": "For Monday, December 7, the base case is that the rebound remains fragile while the S&P 500 closes below 7,344.73. A finish below Friday’s 7,297.07 with declining stocks outnumbering advancers would confirm that selling has spread beyond the large technology companies. A close back above 7,344.73 with a majority of constituents rising would invalidate that view.",
+    "sources": [
+      {
+        "name": "Associated Press — December 4 closing levels, breadth and weekly returns",
+        "url": "https://apnews.com/article/3bc4ddd96bd53fd0f3b81dafae86ad06"
+      },
+      {
+        "name": "The Wall Street Journal — December 4 market close and OpenAI revenue reporting",
+        "url": "https://www.wsj.com/finance/stocks/u-s-stocks-slide-as-openai-revenue-nvidia-controversy-weigh-b16be6b6"
+      },
+      {
+        "name": "Cboe — VIX spot index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "US Bureau of Labor Statistics — November employment report",
+        "url": "https://www.bls.gov/news.release/empsit.nr0.htm"
+      },
+      {
+        "name": "NYSE — trading hours and holiday calendar",
+        "url": "https://www.nyse.com/trade/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-12-03",
     "publishedAt": "2026-12-03T22:12:03.000Z",
     "title": "Nasdaq rises as AMD gains 7.2% and Nvidia slips after Senate hearing",

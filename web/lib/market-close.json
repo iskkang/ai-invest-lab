@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-07",
+    "publishedAt": "2026-12-07T22:15:09.000Z",
+    "title": "Tesla and Nvidia lead losses as selling spreads beyond big tech",
+    "summary": "Tesla fell 10.4% after merger talks with SpaceX ended, and Nvidia lost 5.7% after delaying its quarterly filing. Decliners outnumbered gainers by about 2.6 to one on both the NYSE and Nasdaq.",
+    "close": "The S&P 500 closed at 7,222.54, down 74.53 points or 1.02%. The Nasdaq Composite lost 1.49% to 23,826.04. Cboe’s spot VIX finished at 23.26, up 1.59 points from Friday’s 21.67, as S&P 500 options priced in larger swings over the next month.",
+    "drivers": "Tesla told the SEC that discussions with SpaceX had ended and that the board had dissolved the committee examining a possible combination. Nvidia’s quarterly filing delay left investors waiting for its financial statements. The two companies accounted for the largest individual drags on the S&P 500, but industrials fell 2.2%, more than the technology sector’s 1.9% decline. On Nasdaq, 3,613 stocks fell and 1,385 rose.",
+    "review": "Friday’s outlook identified 7,344.73 as the level the S&P 500 needed to reclaim. Instead, the index closed 74.53 points below Friday’s 7,297.07. Decliners led on both exchanges and industrials fell more than technology, supporting the call that selling could spread. The exchange totals establish broad weakness, although they do not give a separate closing count for S&P 500 members.",
+    "outlook": "For Tuesday, December 8, the base case is that sellers retain the advantage while the S&P 500 stays below Friday’s 7,297.07 close. A finish below Monday’s 7,222.54 with NYSE decliners again outnumbering advancers would confirm another leg down. A close above 7,297.07 with more NYSE stocks rising than falling would invalidate that view ahead of Wednesday’s Fed decision.",
+    "sources": [
+      {
+        "name": "Associated Press — December 7 closing index levels",
+        "url": "https://apnews.com/article/d6b55f296c12d0c2611bacf28426635b"
+      },
+      {
+        "name": "Reuters — closing breadth, sectors and company moves",
+        "url": "https://www.reuters.com/business/sp-dow-futures-drift-investors-reassess-ai-trade-before-fed-meet-2026-12-07/"
+      },
+      {
+        "name": "Cboe — official spot VIX",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "Tesla — December 7 SEC filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm"
+      },
+      {
+        "name": "NYSE — trading hours and calendar",
+        "url": "https://www.nyse.com/trade/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-12-04",
     "publishedAt": "2026-12-04T22:20:44.000Z",
     "title": "AI selloff erases the S&P 500’s weekly gain even as most members rise",

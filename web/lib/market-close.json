@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-08",
+    "publishedAt": "2026-12-08T22:15:52Z",
+    "title": "Microsoft lifts the S&P 500 as most NYSE stocks fall",
+    "summary": "Microsoft and Apple led a rebound that took the Nasdaq Composite back above 24,000. Small caps fell and NYSE decliners outnumbered advancers ahead of Wednesday’s Federal Reserve decision.",
+    "close": "The S&P 500 closed at 7,257.08, up 0.48%, and the Nasdaq Composite gained 0.84% to finish at 24,026.10. The Russell 2000 slipped 0.3% to 2,716.49. Cboe’s VIX closed at 21.83, down 1.43 points from Monday’s 23.26.",
+    "drivers": "Microsoft rose 4%, contributing more points to the S&P 500’s advance than any other stock. Apple added 1.3%, while Nvidia fell 0.8% and AMD lost 2.3%. The split extended beyond technology. On the NYSE, 1.25 issues fell for every one that rose, and on Nasdaq, 2,628 stocks declined against 2,283 advances.",
+    "review": "Monday’s outlook had a mixed result. NYSE decliners again outnumbered advancers, satisfying the breadth condition for further weakness, but the S&P 500 rose and stayed above the 7,222.54 downside trigger at the close. It also finished below 7,297.07, the level that would have overturned the bearish view if accompanied by positive breadth.",
+    "outlook": "For Wednesday, December 9, the base case is that the rebound remains narrow if NYSE breadth stays weak after the Fed’s 2 p.m. Eastern decision. A close between 7,222.54 and 7,297.07 with more NYSE stocks falling than rising would confirm that reading. A finish above 7,297.07 with advancers in the majority would signal a broader recovery. A finish below 7,222.54 would erase Tuesday’s gain and end the rebound.",
+    "sources": [
+      {
+        "name": "Associated Press — December 8 closing index levels",
+        "url": "https://apnews.com/article/6070d27fec8b7d8d78c399395771e57e"
+      },
+      {
+        "name": "Reuters — December 8 closing market breadth and stock performance",
+        "url": "https://www.reuters.com/business/wall-st-futures-edge-up-ai-firms-recover-fed-focus-2026-12-08/"
+      },
+      {
+        "name": "Associated Press — technology shares at Tuesday’s close",
+        "url": "https://apnews.com/article/b144145fdb7bc332a6b5bb1b7820dd50"
+      },
+      {
+        "name": "Cboe — VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "Federal Reserve — December meeting calendar",
+        "url": "https://www.federalreserve.gov/newsevents/2026-December.htm"
+      }
+    ]
+  },
+  {
     "date": "2026-12-07",
     "publishedAt": "2026-12-07T22:15:09.000Z",
     "title": "Tesla and Nvidia lead losses as selling spreads beyond big tech",

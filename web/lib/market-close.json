@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-09",
+    "publishedAt": "2026-12-09T22:16:26Z",
+    "title": "S&P 500 erases its losses after the Fed raises rates",
+    "summary": "The S&P 500 recovered from a 1.4% intraday decline to finish less than a point above Tuesday’s close. Small caps gained and volatility eased ahead of Thursday’s inflation report.",
+    "close": "The S&P 500 gained 0.99 point to close at 7,258.07. The Nasdaq Composite added 37.28 points to 24,063.38, while the Russell 2000 gained 18.36 points to 2,734.85. The Cboe Volatility Index finished at 20.73, down 1.10 points from Tuesday.",
+    "drivers": "The Fed voted unanimously to raise its target rate by a quarter point to 4.00%–4.25%, citing persistent inflation alongside strong economic activity. Stocks fell after the statement and recovered during Chair Kevin Warsh’s press conference. Closing breadth reports disagreed. Reuters put NYSE advancers ahead by 1.58 to one, while Investor’s Business Daily reported more than three declining issues for every two advancing.",
+    "review": "Tuesday’s outlook got the closing range right. The S&P 500 stayed between 7,222.54 and 7,297.07 at the close, triggering neither the breakdown nor the upside breakout. The base case also required NYSE decliners to outnumber advancers. With the closing breadth reports pointing in opposite directions, that condition remains unverified.",
+    "outlook": "For Thursday, December 10, the base case is another range-bound session if November’s consumer price report leaves the market’s view of Fed policy broadly intact. The release is due at 8:30 a.m. Eastern. An S&P 500 close between 7,222.54 and 7,297.07 would confirm the range. A close above 7,297.07 would signal an upside breakout, while a finish below 7,222.54 would put the index beneath Monday’s close.",
+    "sources": [
+      {
+        "name": "Associated Press — December 9 closing indexes",
+        "url": "https://apnews.com/article/462bbf048c25bf89daa57e629a7ef3ca"
+      },
+      {
+        "name": "Cboe — VIX spot index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "Federal Reserve — December 9 policy decision",
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+      },
+      {
+        "name": "Reuters — closing market report and breadth",
+        "url": "https://www.reuters.com/business/us-stock-futures-edge-down-after-recovery-fed-focus-2026-12-09/"
+      },
+      {
+        "name": "Investor’s Business Daily — closing breadth report",
+        "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-sp500-nasdaq-fed-meeting-nvidia-10-q-nvda-stock/"
+      },
+      {
+        "name": "Bureau of Labor Statistics — December release schedule",
+        "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm"
+      }
+    ]
+  },
+  {
     "date": "2026-12-08",
     "publishedAt": "2026-12-08T22:15:52Z",
     "title": "Microsoft lifts the S&P 500 as most NYSE stocks fall",

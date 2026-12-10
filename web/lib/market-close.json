@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-10",
+    "publishedAt": "2026-12-10T22:14:43Z",
+    "title": "S&P 500 falls 2.9% as all 11 sectors retreat",
+    "summary": "Selling spread across every S&P 500 sector as investors weighed persistent inflation and financing risks for AI data centers. Nearly five NYSE issues fell for each one that rose.",
+    "close": "The S&P 500 closed at 7,046.57, down 211.50 points (2.91%). The Nasdaq Composite fell 729.04 points (3.03%) to 23,334.34. Cboe’s VIX rose 5.50 points to 26.23. The selloff reached well beyond large technology companies. The Russell 2000 lost 3.0%, and NYSE decliners outnumbered advancers 4.9 to one.",
+    "drivers": "Cheaper gasoline helped push November consumer prices down 0.1% from October, but prices were still 3.7% higher than a year earlier. That left investors weighing further rate increases a day after the Fed raised rates. AI infrastructure faced a separate setback when Nscale paused work on a West Virginia data center to secure financing. Caterpillar, which supplies data-center builders, fell 7.8%.",
+    "review": "Wednesday’s range-bound base case failed. The forecast called for an S&P 500 close between 7,222.54 and 7,297.07 if the inflation release left policy expectations broadly intact. Thursday’s close was 175.97 points below the lower boundary, triggering the downside scenario.",
+    "outlook": "For Friday, December 11, the base case is that the S&P 500 stays below its former range while NYSE decliners continue to outnumber advancers. A close below Thursday’s 7,046.57 with negative breadth would confirm further selling. A close back above 7,222.54 would invalidate the price call. A gain that stops short of that level alongside improving breadth would be an early sign of stabilization.",
+    "sources": [
+      {
+        "name": "Associated Press — December 10 index closes",
+        "url": "https://apnews.com/article/e236400c210bfe20ab0fd642a35c89a8"
+      },
+      {
+        "name": "Reuters — December 10 market breadth, sector returns and data-center financing",
+        "url": "https://www.reuters.com/business/wall-st-futures-drop-nvidia-warning-hawkish-fed-sap-sentiment-2026-12-10/"
+      },
+      {
+        "name": "Cboe — VIX spot index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "Bureau of Labor Statistics — November 2026 Consumer Price Index",
+        "url": "https://www.bls.gov/news.release/archives/cpi_12102026.pdf"
+      }
+    ]
+  },
+  {
     "date": "2026-12-09",
     "publishedAt": "2026-12-09T22:16:26Z",
     "title": "S&P 500 erases its losses after the Fed raises rates",

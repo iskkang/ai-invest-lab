@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-11",
+    "publishedAt": "2026-12-11T22:20:02Z",
+    "title": "Nasdaq rebounds as oil falls, but small caps end the week lower",
+    "summary": "The Nasdaq Composite gained 1.09% as selling in technology shares eased and cheaper oil lifted airlines. The S&P 500 recovered less than a tenth of Thursday’s loss, while small caps slipped again.",
+    "close": "The Nasdaq Composite closed at 23,587.96, up 253.62 points. The S&P 500 added 19.60 points, or 0.28%, to 7,066.17 and finished the week down 3.2%. The Russell 2000 fell to 2,646.16, taking its weekly loss to 4.6%. Cboe’s VIX closed at 23.25, down 2.98 points from Thursday.",
+    "drivers": "Brent crude fell 6% to $84.77 a barrel as the International Energy Agency projected that global oil demand would shrink by 2.7 million barrels a day in 2026. Airlines rallied on the prospect of lower fuel bills. On the Nasdaq exchange, 2,517 stocks rose and 2,375 fell. On the NYSE, decliners still had a slight edge, at 1.05 for each advancer.",
+    "review": "Thursday’s outlook identified a gain below 7,222.54 alongside improving breadth as an early sign of stabilization. Friday met both conditions. The NYSE ratio narrowed from 4.9 decliners per advancer to 1.05, even though decliners remained in the majority. The S&P 500 finished above 7,046.57, so the test for further selling did not trigger. It also stayed below the level that would have overturned the bearish price call.",
+    "outlook": "For Monday, December 14, the base case is stabilization above Thursday’s 7,046.57 close if selling continues to ease. A finish above Friday’s 7,066.17 with more NYSE issues rising than falling would confirm that the rebound is broadening. A close below 7,046.57 with decliners again in the majority would invalidate that view.",
+    "sources": [
+      {
+        "name": "Associated Press — December 11 closing levels and weekly returns",
+        "url": "https://apnews.com/article/33be69a04075b597a0b49321d8698ea1"
+      },
+      {
+        "name": "Reuters — December 11 closing breadth and technology shares",
+        "url": "https://www.reuters.com/business/us-stock-futures-inch-lower-after-ai-rate-hike-bets-drive-selloff-2026-12-11/"
+      },
+      {
+        "name": "Associated Press — oil and airlines at Friday’s close",
+        "url": "https://apnews.com/article/c7c4583ff8491399ed73805531756146"
+      },
+      {
+        "name": "International Energy Agency — December 2026 Oil Market Report",
+        "url": "https://www.iea.org/reports/oil-market-report-december-2026"
+      },
+      {
+        "name": "Cboe — VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10",
     "publishedAt": "2026-12-10T22:14:43Z",
     "title": "S&P 500 falls 2.9% as all 11 sectors retreat",

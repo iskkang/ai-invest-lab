@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-14",
+    "publishedAt": "2026-12-14T22:20:46Z",
+    "title": "S&P 500 closes below 7,000 as banks and chipmakers fall",
+    "summary": "The S&P 500 gave up a morning gain of nearly 1% and finished below 7,000. More than twice as many NYSE-listed common stocks and depositary receipts fell as rose.",
+    "close": "The S&P 500 closed at 6,984.58, down 81.59 points, or 1.15%. The Nasdaq Composite lost 279.21 points, or 1.18%, to finish at 23,308.75. Cboe’s VIX rose 1.36 points from Friday to 24.61. InsiderFinance counted 1,262 declines and 558 advances among the NYSE-listed common stocks and American depositary receipts it tracks.",
+    "drivers": "JPMorgan Chase fell 2.9% as investors weighed how higher borrowing costs could affect loan demand and defaults. Chipmakers also lost ground amid concerns about financing the AI buildout. Bristol Myers Squibb fell 8.4% after the company said its experimental drug milvexian had failed to show that it reduced recurrent strokes in a late-stage trial.",
+    "review": "Friday’s stabilization outlook failed both tests at the close. The S&P 500 finished 61.99 points below the 7,046.57 level that had to hold, and NYSE decliners outnumbered advancers. The morning rally therefore never delivered the required close above 7,066.17 with positive breadth.",
+    "outlook": "For Tuesday, December 15, the base case is that rebounds stall below 7,046.57 if most NYSE stocks continue to fall. A close below Monday’s 6,984.58 with decliners in the majority would confirm further selling. A close above 7,046.57 with more advances than declines would invalidate the bearish view.",
+    "sources": [
+      {
+        "name": "Associated Press — December 14 closing indexes",
+        "url": "https://apnews.com/article/e3bcc15def76e6735c90f45b11f08d9e"
+      },
+      {
+        "name": "Cboe — VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "InsiderFinance — closing breadth by exchange",
+        "url": "https://www.insiderfinance.io/market-breadth"
+      },
+      {
+        "name": "Associated Press — banks and healthcare at Monday’s close",
+        "url": "https://apnews.com/article/12f8d875dd55c856d37575647ac9437c"
+      },
+      {
+        "name": "Reuters — chipmakers and AI financing concerns",
+        "url": "https://www.reuters.com/business/us-stock-futures-muted-ai-stocks-steady-after-selloff-2026-12-14/"
+      },
+      {
+        "name": "Bristol Myers Squibb — December 14 trial update",
+        "url": "https://news.bms.com/news/corporate-financial/2026/Update-on-Phase-3-LIBREXIA-Stroke-Trial/default.aspx"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11",
     "publishedAt": "2026-12-11T22:20:02Z",
     "title": "Nasdaq rebounds as oil falls, but small caps end the week lower",

@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-15",
+    "publishedAt": "2026-12-15T22:15:11Z",
+    "title": "Oracle rallies as the S&P 500 falls for a second day",
+    "summary": "Oracle rallied after its earnings report, but losses in other large technology stocks and energy shares pulled the S&P 500 down 1.30%. Among NYSE-listed common stocks and depositary receipts, more than four fell for each one that rose.",
+    "close": "The S&P 500 finished at 6,893.46, down 91.12 points, and the Nasdaq Composite lost 202.32 points, or 0.87%, to 23,106.43. Cboe’s VIX closed at 25.40, up 0.79 point. InsiderFinance counted 1,459 declines and 358 advances among the NYSE common stocks and American depositary receipts it tracks.",
+    "drivers": "Oracle reported $42 billion in new cloud infrastructure contracts for its fiscal second quarter. Its shares rose, but Nvidia, Apple and Microsoft weighed on the indexes, and falling oil prices hurt energy stocks. Treasury yields eased after the Bureau of Labor Statistics reported that final-demand producer prices fell 0.1% in November.",
+    "review": "Tuesday met both conditions for further selling in Monday’s outlook. The S&P 500 finished 91.12 points below the 6,984.58 threshold, and NYSE decliners outnumbered advancers. The reversal scenario required a close above 7,046.57 with positive breadth.",
+    "outlook": "For Wednesday, December 16, the base case is that the S&P 500 struggles to regain Monday’s 6,984.58 close while most NYSE stocks are falling. A finish below 6,893.46 with decliners in the majority would confirm continued selling. A close above 6,984.58 with more stocks advancing than declining would invalidate the bearish view.",
+    "sources": [
+      {
+        "name": "Associated Press — December 15 closing indexes",
+        "url": "https://apnews.com/article/37b550b57015b933455a6c8c7a94d4cc"
+      },
+      {
+        "name": "Reuters — December 15 technology and energy shares",
+        "url": "https://www.reuters.com/business/wall-st-futures-rebound-oracle-results-ease-ai-nervousness-2026-12-15/"
+      },
+      {
+        "name": "Cboe — VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "InsiderFinance — closing breadth by exchange",
+        "url": "https://www.insiderfinance.io/market-breadth"
+      },
+      {
+        "name": "Oracle — fiscal second-quarter results",
+        "url": "https://www.oracle.com/news/announcement/q2fy27-earnings-release-2026-12-14/"
+      },
+      {
+        "name": "Bureau of Labor Statistics — November producer prices",
+        "url": "https://www.bls.gov/news.release/ppi.nr0.htm"
+      }
+    ]
+  },
+  {
     "date": "2026-12-14",
     "publishedAt": "2026-12-14T22:20:46Z",
     "title": "S&P 500 closes below 7,000 as banks and chipmakers fall",

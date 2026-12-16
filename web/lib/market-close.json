@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-16",
+    "publishedAt": "2026-12-16T22:13:46Z",
+    "title": "Micron leads a chip rally as the Nasdaq returns to positive territory for the year",
+    "summary": "The Nasdaq Composite gained 1.48% as Micron and Nvidia led a rebound in chip shares. The S&P 500 recovered most of Tuesday’s loss, though advancing stocks held only a slim lead on the NYSE.",
+    "close": "The Nasdaq Composite added 342.07 points to close at 23,448.50, up 0.9% for the year. The S&P 500 gained 80.62 points, or 1.17%, to 6,974.08. Cboe’s VIX fell 1.63 points to 23.77. Among the NYSE-listed common stocks and American depositary receipts tracked by InsiderFinance, 945 rose and 871 fell.",
+    "drivers": "Micron rose 7.9% after it and Apple announced approximately $8.5 billion in commitments covering purchases of memory from Micron’s Virginia facility for Apple’s 5G modems. Nvidia gained 3.4%, and the Philadelphia Semiconductor Index rose 6%. Airlines moved the other way as oil prices climbed.",
+    "review": "Tuesday’s bearish outlook had a mixed result. The S&P 500 gained ground and NYSE advancers took the lead, so the conditions for continued selling fell away. Positive breadth met one of the two reversal conditions, but the index finished 10.50 points below the other, a close above 6,984.58.",
+    "outlook": "For Thursday, December 17, the base case is a continued recovery if chip shares hold their gains and NYSE advancers keep their lead. An S&P 500 close above Monday’s 6,984.58 with more NYSE stocks rising than falling would confirm that recovery. A finish below Tuesday’s 6,893.46 with decliners in the majority would invalidate it.",
+    "sources": [
+      {
+        "name": "Associated Press — December 16 closing index levels",
+        "url": "https://apnews.com/article/06c2cab741b294aee574c10ebe5e6073"
+      },
+      {
+        "name": "Cboe — VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "InsiderFinance — closing breadth by exchange",
+        "url": "https://www.insiderfinance.io/market-breadth"
+      },
+      {
+        "name": "Apple and Micron — December 16 memory agreement",
+        "url": "https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/"
+      },
+      {
+        "name": "Reuters via London South East — closing semiconductor moves",
+        "url": "https://www.lse.co.uk/news/us-stocks-us-stocks-rally-powered-by-tech-shares-4fljn2n6oi9eybr.html"
+      }
+    ]
+  },
+  {
     "date": "2026-12-15",
     "publishedAt": "2026-12-15T22:15:11Z",
     "title": "Oracle rallies as the S&P 500 falls for a second day",

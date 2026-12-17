@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-17",
+    "publishedAt": "2026-12-17T22:14:02Z",
+    "title": "Nvidia lifts the Nasdaq 4.14% as the rally spreads beyond chips",
+    "summary": "Nvidia jumped 11.9% and contributed more to the S&P 500’s gain than any other stock. The advance reached well beyond chipmakers, with roughly four and a half NYSE stocks rising for each one that fell.",
+    "close": "The S&P 500 gained 222.52 points to close at 7,196.60, up 3.19%. The Nasdaq Composite added 971.68 points to finish at 24,420.18, up 4.14%. Small caps joined the rally, with the Russell 2000 up 2.3% to 2,667.86. Cboe’s VIX closed at 20.38, down 3.39 points from Wednesday.",
+    "drivers": "Chipmakers extended Wednesday’s gains. Micron rose 7.2% during regular trading ahead of its quarterly results, then gave back part of that gain after the release in extended trading. Participation widened as well. InsiderFinance counted 1,489 advances and 331 declines among NYSE-listed common stocks and American depositary receipts, compared with 945 advances and 871 declines on Wednesday.",
+    "review": "Thursday confirmed Wednesday’s recovery outlook. Chip shares extended their gains, the S&P 500 closed 212.02 points above the 6,984.58 threshold, and NYSE advancers widened their lead. Both the price and breadth conditions were met.",
+    "outlook": "For Friday, December 18, the base case is that the S&P 500 holds above 6,984.58 if buying outside chipmakers persists as investors digest Micron’s results. A close above Thursday’s 7,196.60 with more NYSE stocks rising than falling would confirm further gains. A close below 6,984.58 with decliners in the majority would invalidate the recovery outlook.",
+    "sources": [
+      {
+        "name": "Associated Press — December 17 closing indexes",
+        "url": "https://apnews.com/article/b2472dc7c7411c261a8b7c7834f58d33"
+      },
+      {
+        "name": "Reuters — December 17 regular-session close and post-earnings trading",
+        "url": "https://www.reuters.com/business/wall-st-futures-rise-chips-extend-rally-micron-results-awaited-2026-12-17/"
+      },
+      {
+        "name": "Cboe — VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "InsiderFinance — closing breadth by exchange",
+        "url": "https://www.insiderfinance.io/market-breadth"
+      },
+      {
+        "name": "Micron — December 17 earnings call",
+        "url": "https://investors.micron.com/events-and-presentations/event-details/2026/Microns-First-Quarter-2027-Financial-Call/default.aspx"
+      }
+    ]
+  },
+  {
     "date": "2026-12-16",
     "publishedAt": "2026-12-16T22:13:46Z",
     "title": "Micron leads a chip rally as the Nasdaq returns to positive territory for the year",

@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-18",
+    "publishedAt": "2026-12-18T22:11:52Z",
+    "title": "S&P 500 closes above 7,300 as all 11 sectors gain",
+    "summary": "The S&P 500 gained 1.46% on Friday, with more than two NYSE issues rising for every one that fell. Consumer discretionary stocks helped lead the advance even as Micron’s post-earnings decline held chipmakers back.",
+    "close": "The S&P 500 added 104.73 points to 7,301.33, and the Nasdaq Composite rose 468.00 points, or 1.92%, to 24,888.18. Cboe’s VIX closed at 17.39, down 2.99 points from Thursday’s 20.38. Advancing issues outnumbered declining issues by 2.62 to one on the NYSE and 1.69 to one on the Nasdaq.",
+    "drivers": "Carnival gained 6.5% after reporting record annual revenue and saying nearly two-thirds of its 2027 capacity was already booked. The consumer discretionary sector rose 2.1%. Micron fell 6.2% after flagging export restrictions and weak Chinese demand. The Philadelphia Semiconductor Index gained just 0.1%, while Microsoft and Apple helped the broader technology sector advance.",
+    "review": "Thursday’s outlook called for the S&P 500 to hold above 6,984.58 if buying continued outside chipmakers. Friday met both conditions for confirmation: the index finished above Thursday’s 7,196.60 close, and NYSE advancers outnumbered decliners. Gains across all 11 S&P sectors showed how widely buying had spread.",
+    "outlook": "For Monday, December 21, the base case is that the S&P 500 holds above Thursday’s 7,196.60 close if buying continues across sectors. A finish above Friday’s 7,301.33 with more NYSE issues advancing than declining would confirm further gains. A close below 7,196.60 with decliners in the majority would invalidate that outlook.",
+    "sources": [
+      {
+        "name": "Associated Press — December 18 closing indexes",
+        "url": "https://apnews.com/article/d4b680a5fa081093dd08a4b022ae55ac"
+      },
+      {
+        "name": "Reuters — December 18 close, sectors and exchange breadth",
+        "url": "https://www.reuters.com/business/us-stock-futures-dip-chip-rally-pauses-micron-nike-slide-after-results-2026-12-18/"
+      },
+      {
+        "name": "Cboe — official VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix"
+      },
+      {
+        "name": "Carnival — December 18 earnings release filed with the SEC",
+        "url": "https://www.sec.gov/Archives/edgar/data/815097/000081509726000121/a20264qearningsrelease8-k.htm"
+      },
+      {
+        "name": "NYSE — trading hours and holidays",
+        "url": "https://www.nyse.com/markets/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-12-17",
     "publishedAt": "2026-12-17T22:14:02Z",
     "title": "Nvidia lifts the Nasdaq 4.14% as the rally spreads beyond chips",

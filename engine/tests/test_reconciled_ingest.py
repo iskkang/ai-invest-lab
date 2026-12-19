@@ -139,6 +139,93 @@ def test_next_day_retains_verified_provider_and_revisions_do_not_mutate_old_snap
     assert frozen["payload"] == market and frozen["snapshot_hash"] == snapshot_hash == sha256(market)
 
 
+THIRD = date(2026, 11, 27)
+THIRD_DAYS = [date(2026, 11, 24), date(2026, 11, 25), THIRD]
+THIRD_AT = datetime(2026, 11, 28, 5, tzinfo=timezone.utc)
+
+
+def source_with_failing_secondary(primary, at):
+    requests = []
+
+    def request(url):
+        requests.append(url)
+        raise TimeoutError("provider unreachable")
+
+    result = ReconciledQuoteSource(
+        primary=primary,
+        secondary=NasdaqHistoricalSource(request_json=request, clock=lambda: at, max_retries=0),
+        clock=lambda: at,
+    )
+    result.test_requests = requests
+    return result
+
+
+def nasdaq_retained_state(db):
+    """Latest batch is nasdaq_historical, as after the stored_bar_revision switch."""
+    seed(db)
+    initial = source(Primary({"COST": history("COST", close="91")}), [nasdaq_payload(
+        "COST", history("COST", provider="nasdaq_historical", volume=1_000_000))], FIRST_AT)
+    ingest(db, initial, ["COST"], FIRST, FIRST_AT, 3)
+    return canonical(db)
+
+
+def test_unreachable_retained_secondary_recovers_with_a_validated_nh_complete_history(db):
+    before = nasdaq_retained_state(db)
+    recovered = history("COST", SECOND_DAYS, open_="98", close="99")
+    quotes = source_with_failing_secondary(Primary({"COST": recovered}), SECOND_AT)
+
+    report = ingest(db, quotes, ["COST"], SECOND, SECOND_AT, 3)
+
+    assert report["providers"] == {"COST": "nh_plug"}
+    assert len(quotes.test_requests) == 1
+    latest = db.execute("select provider, through_date, evidence from price_history_batches where dataset=%s"
+                        " order by observed_at desc, id desc limit 1", (LIVE_PRICE_SOURCE,)).fetchone()
+    assert latest["provider"] == "nh_plug" and latest["through_date"] == SECOND
+    assert latest["evidence"]["reconciliation_reason"] == "retained_provider_unavailable"
+    issue = latest["evidence"]["secondary_issue"]
+    assert issue["code"] == "retained_provider_unavailable" and issue["request_category"] == "network"
+    # Old canonical rows stay frozen (previous provider basis); the new session is inserted.
+    current = canonical(db)
+    assert [row for row in current if row["trade_date"] <= FIRST] == before
+    assert current[-1]["trade_date"] == SECOND and current[-1]["provider"] == "nh_plug"
+    assert current[-1]["close"] == Decimal("99")
+
+
+def test_after_nh_recovery_the_next_day_stays_on_nh_without_flipping_back_to_nasdaq(db):
+    nasdaq_retained_state(db)
+    quotes = source_with_failing_secondary(
+        Primary({"COST": history("COST", SECOND_DAYS, open_="98", close="99")}), SECOND_AT)
+    ingest(db, quotes, ["COST"], SECOND, SECOND_AT, 3)
+
+    # NH keeps reporting the same full history (plus one new session). The frozen
+    # canonical rows still hold the old provider values, which must not count as
+    # an NH revision.
+    primary = Primary({"COST": history("COST", THIRD_DAYS, open_="98", close="99")})
+    later = source(primary, [nasdaq_payload("COST", history("COST", THIRD_DAYS, provider="nasdaq_historical"))], THIRD_AT)
+    report = ingest(db, later, ["COST"], THIRD, THIRD_AT, 3)
+
+    assert report["providers"] == {"COST": "nh_plug"}
+    assert primary.calls == [("COST", THIRD, 3)] and later.test_requests == []
+    latest = db.execute("select provider from price_history_batches where dataset=%s"
+                        " order by observed_at desc, id desc limit 1", (LIVE_PRICE_SOURCE,)).fetchone()
+    assert latest["provider"] == "nh_plug"
+
+
+def test_nh_revision_detection_still_switches_to_nasdaq_when_retained_provider_is_nh(db):
+    seed(db)
+    initial = source(Primary({"COST": history("COST")}), [nasdaq_payload(
+        "COST", history("COST", provider="nasdaq_historical"))], FIRST_AT)
+    first_report = ingest(db, initial, ["COST"], FIRST, FIRST_AT, 3)
+    assert first_report["providers"] == {"COST": "nh_plug"} and initial.test_requests == []
+
+    revised = history("COST", SECOND_DAYS, close="91")
+    alternate = history("COST", SECOND_DAYS, provider="nasdaq_historical", close="92", volume=1_000_000)
+    later = source(Primary({"COST": revised}), [nasdaq_payload("COST", alternate)], SECOND_AT)
+    report = ingest(db, later, ["COST"], SECOND, SECOND_AT, 3)
+
+    assert report["providers"] == {"COST": "nasdaq_historical"} and len(later.test_requests) == 1
+
+
 def test_actual_invalid_mrk_shape_recovers_from_complete_coherent_secondary_history(db):
     primary_rows = [
         {"trade_date": d.strftime("%Y%m%d"), "open_prc": "140", "high": "143", "low": "138",

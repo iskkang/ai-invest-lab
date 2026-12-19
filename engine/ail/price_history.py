@@ -61,7 +61,7 @@ def store_price_history(conn, dataset: str, symbol: str, through: date, bars: li
          "close": bar.close, "volume": bar.volume} for bar in ordered
     ])
     evidence = {key: metadata[key] for key in ("queries", "reconciliation_reason", "primary_issue",
-                                               "missing_sessions", "skipped_rows")
+                                               "secondary_issue", "missing_sessions", "skipped_rows")
                 if key in metadata}
     # Include the economic interpretation in the digest, but not observation time.
     # Equal A hashes at two distinct times still yield two separate database rows.

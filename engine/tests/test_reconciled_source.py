@@ -236,3 +236,29 @@ def test_missing_nasdaq_session_has_specific_safe_ingestion_diagnostic():
     exc = DataIntegrityError("Nasdaq historical missing requested session 2026-11-27")
     issue = _integrity_issue("AAPL", RECONCILED_SOURCE, exc)
     assert issue["code"] == "nasdaq_session_missing"
+
+
+def test_recovery_primary_bars_uses_validated_nh_history_and_records_secondary_issue():
+    requests = Requests()
+    primary = Primary([nh_bar()])
+    source = ReconciledQuoteSource(primary=primary, secondary=secondary(requests), clock=lambda: NOW)
+    issue = {"code": "retained_provider_unavailable", "provider": NASDAQ_PROVIDER,
+             "error_class": "ReconciliationUnavailable", "request_category": "network",
+             "observed_at": NOW.isoformat()}
+
+    bars = source.recovery_primary_bars("TEST", END, 1, issue)
+
+    assert len(bars) == 1 and bars[0].source == "nh_plug"
+    assert primary.calls == [("TEST", END, 1)] and requests.urls == []
+    assert source.last_batch["provider"] == "nh_plug"
+    assert source.last_batch["reconciliation_reason"] == "retained_provider_unavailable"
+    assert source.last_batch["secondary_issue"] == issue
+
+
+def test_recovery_primary_bars_never_accepts_an_invalid_or_missing_nh_history():
+    for primary in (Primary(invalid_nh()), Primary([]), Primary(DataIntegrityError("primary missing requested final session"))):
+        requests = Requests()
+        source = ReconciledQuoteSource(primary=primary, secondary=secondary(requests), clock=lambda: NOW)
+        with pytest.raises(DataIntegrityError):
+            source.recovery_primary_bars("TEST", END, 1, {"code": "retained_provider_unavailable"})
+        assert requests.urls == [] and source.last_batch == {}

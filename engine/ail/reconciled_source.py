@@ -264,16 +264,7 @@ class ReconciledQuoteSource:
         _validate_request(symbol, end, count, self._clock)
         started = _observed(self._clock)
         try:
-            bars = self.primary.daily_bars(symbol, end, count)
-            if not bars or bars[-1].trade_date != end:
-                raise DataIntegrityError("primary missing requested final session")
-            seen = set()
-            for bar in bars:
-                bar.check()
-                if (bar.symbol != symbol or bar.source != "nh_plug" or bar.trade_date > end
-                        or not mc.is_session(bar.trade_date) or bar.trade_date in seen):
-                    raise DataIntegrityError("primary quote session or provider mismatch")
-                seen.add(bar.trade_date)
+            bars = self._nh_history(symbol, end, count)
         except _NHRequestError:
             raise
         except _NHRefetchError as exc:
@@ -288,6 +279,40 @@ class ReconciledQuoteSource:
             bars = self.secondary_bars(symbol, end, count, reason="primary_data_integrity")
             self.last_batch["primary_issue"] = issue
             return bars
+        return self._primary_batch(bars, symbol, end, count, started)
+
+    def recovery_primary_bars(self, symbol: str, end: date, count: int, secondary_issue: dict) -> list[Bar]:
+        """Complete NH history used only when the retained secondary is unreachable.
+
+        The retained provider (Nasdaq) is normally kept so one symbol never mixes
+        provider price bases. When that provider cannot be reached at all, the
+        contracted primary is re-validated for the whole history; the caller may
+        then record the NH batch as the new complete history. Any NH integrity
+        failure propagates unchanged, so an unverified recovery is never stored.
+        """
+        self.last_batch = {}
+        _validate_request(symbol, end, count, self._clock)
+        started = _observed(self._clock)
+        bars = self._nh_history(symbol, end, count)
+        self._primary_batch(bars, symbol, end, count, started)
+        self.last_batch["reconciliation_reason"] = "retained_provider_unavailable"
+        self.last_batch["secondary_issue"] = to_jsonable(secondary_issue)
+        return bars
+
+    def _nh_history(self, symbol: str, end: date, count: int) -> list[Bar]:
+        bars = self.primary.daily_bars(symbol, end, count)
+        if not bars or bars[-1].trade_date != end:
+            raise DataIntegrityError("primary missing requested final session")
+        seen = set()
+        for bar in bars:
+            bar.check()
+            if (bar.symbol != symbol or bar.source != "nh_plug" or bar.trade_date > end
+                    or not mc.is_session(bar.trade_date) or bar.trade_date in seen):
+                raise DataIntegrityError("primary quote session or provider mismatch")
+            seen.add(bar.trade_date)
+        return bars
+
+    def _primary_batch(self, bars: list[Bar], symbol: str, end: date, count: int, started: datetime) -> list[Bar]:
         received = _observed(self._clock)
         if received < started:
             raise DataIntegrityError("quote receipt clock moved backwards")

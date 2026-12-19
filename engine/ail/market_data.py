@@ -10,6 +10,7 @@ from .common import D, DataIntegrityError, sha256, to_jsonable
 from .config import BENCHMARK_SYMBOL, LIVE_PRICE_SOURCE
 from .db import jsonb
 from .price_history import latest_price_history, missing_sessions, store_price_history
+from .reconciled_source import ReconciliationUnavailable
 from .sources import Bar, _NHInconsistentOHLC, _NHRefetchError, _NHRequestError
 
 SPLIT_GAP_LOW, SPLIT_GAP_HIGH = Decimal("0.6"), Decimal("1.6")
@@ -216,8 +217,20 @@ def _quarantinable(failed: set[str], max_quarantined: int) -> bool:
 
 def _ingest_symbol(conn, source, symbol, through, now, history_bars, count, reconciled, route, report,
                    max_history_gaps):
+    recovering = False
     if reconciled and route and route["provider"] == "nasdaq_historical":
-        bars = source.secondary_bars(symbol, through, count, reason="retained_verified_provider")
+        try:
+            bars = source.secondary_bars(symbol, through, count, reason="retained_verified_provider")
+        except ReconciliationUnavailable as exc:
+            # The retained secondary provider cannot be reached at all. Validate the
+            # contracted primary's complete history and keep the failure as evidence;
+            # a rejected NH history still fails this symbol as before.
+            bars = source.recovery_primary_bars(symbol, through, count, {
+                "code": "retained_provider_unavailable", "provider": "nasdaq_historical",
+                "error_class": type(exc).__name__, "request_category": exc.request_category,
+                "observed_at": datetime.now(timezone.utc).isoformat(),
+            })
+            recovering = True
     else:
         bars = source.daily_bars(symbol, through, count)
     bars = [b for b in bars if b.trade_date <= through]
@@ -225,7 +238,10 @@ def _ingest_symbol(conn, source, symbol, through, now, history_bars, count, reco
     if reconciled:
         # A comparison feed is selected for the entire history, never
         # for a single volume observation in a differently scaled series.
-        if source.last_batch["provider"] == "nh_plug" and _has_price_revision(conn, symbol, source.name, bars):
+        # A recovery batch just validated NH against NH's own last batch, so it
+        # must not be re-judged against frozen canonical rows of the old provider.
+        if (source.last_batch["provider"] == "nh_plug" and not recovering
+                and _has_price_revision(conn, symbol, source.name, bars)):
             primary_metadata = dict(source.last_batch)
             primary_batch_id = store_price_history(conn, "nh_plug", symbol, through, bars, primary_metadata,
                                                    max_history_gaps)
@@ -254,11 +270,21 @@ def _ingest_symbol(conn, source, symbol, through, now, history_bars, count, reco
 def _has_price_revision(conn, symbol: str, dataset: str, bars: list[Bar]) -> bool:
     if not bars:
         return False
-    old = {r["trade_date"]: r for r in conn.execute(
-        "select trade_date, open, high, low, close from stock_prices"
-        " where symbol=%s and source=%s and trade_date between %s and %s",
-        (symbol, dataset, bars[0].trade_date, bars[-1].trade_date),
-    ).fetchall()}
+    # Compare with the latest stored complete batch of this provider when one
+    # exists: canonical stock_prices stay frozen even after an explicit provider
+    # recovery, so they may legitimately describe a different provider's basis.
+    prior = conn.execute(
+        "select payload from price_history_batches where dataset=%s and symbol=%s"
+        " order by observed_at desc, id desc limit 1", (dataset, symbol)).fetchone()
+    if prior is not None:
+        old = {date.fromisoformat(r["trade_date"]): r for r in prior["payload"]
+               if bars[0].trade_date <= date.fromisoformat(r["trade_date"]) <= bars[-1].trade_date}
+    else:
+        old = {r["trade_date"]: r for r in conn.execute(
+            "select trade_date, open, high, low, close from stock_prices"
+            " where symbol=%s and source=%s and trade_date between %s and %s",
+            (symbol, dataset, bars[0].trade_date, bars[-1].trade_date),
+        ).fetchall()}
     return any(b.trade_date in old and any(D(old[b.trade_date][f]) != getattr(b, f)
                for f in ("open", "high", "low", "close")) for b in bars)
 

@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-21",
+    "publishedAt": "2026-12-21T22:15:43Z",
+    "title": "Nasdaq closes above 25,000 as Alphabet and Meta lift communication stocks",
+    "summary": "The S&P 500 and Nasdaq Composite rose for a fourth session as gains in Alphabet and Meta outweighed weakness in chipmakers. More stocks rose than fell on both exchanges, though the margin on the Nasdaq was slim.",
+    "close": "The S&P 500 gained 47.83 points (0.66%) to 7,349.16. The Nasdaq Composite added 129.10 points (0.52%) to 25,017.28. The closing index feed put Cboe’s VIX at 17.00 at 4:15 p.m. New York time, down 0.39 point from Friday. On the NYSE, 1.72 issues advanced for each decline. On the Nasdaq, 2,593 rose and 2,369 fell.",
+    "drivers": "Alphabet rose 2.7% and Meta gained 1.4%, helping lift the S&P 500 communication services sector by 1.95%. Chip stocks declined. In power generation, Vistra rose 6.5% after announcing agreements with Amazon and X-energy to study whether its Beaver Valley site in Pennsylvania could accommodate new nuclear reactors.",
+    "review": "Friday’s outlook required the S&P 500 to finish above 7,301.33 with NYSE advancers in the majority to confirm further gains. Monday met both tests. Participation narrowed, however: the NYSE advance-to-decline ratio fell from 2.62 on Friday to 1.72 on Monday.",
+    "outlook": "For Tuesday, December 22, the base case is that the S&P 500 holds Friday’s 7,301.33 close if gains continue beyond the largest communication stocks. A close above Monday’s 7,349.16 with more advancers than decliners on both the NYSE and Nasdaq would confirm the advance. A finish below 7,301.33 with NYSE decliners in the majority would invalidate that view.",
+    "sources": [
+      {
+        "name": "Associated Press — December 21 closing indexes",
+        "url": "https://apnews.com/article/716b4025c51d5d07e58a6dbe9dd2dd18"
+      },
+      {
+        "name": "Reuters — closing breadth and sector performance",
+        "url": "https://www.reuters.com/business/wall-st-futures-edge-up-chips-megacaps-fuel-year-end-rally-hopes-2026-12-21/"
+      },
+      {
+        "name": "Cboe — VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix/"
+      },
+      {
+        "name": "Yahoo Finance — Cboe VIX Index daily closing feed",
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?period1=1797800400&period2=1797915600&interval=1d"
+      },
+      {
+        "name": "Vistra — December 21 joint development announcement",
+        "url": "https://investor.vistracorp.com/sec-filings/all-sec-filings/content/0001140361-26-048913/ef20088225_ex99-1.htm"
+      },
+      {
+        "name": "NYSE — trading calendar",
+        "url": "https://www.nyse.com/trade/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-12-18",
     "publishedAt": "2026-12-18T22:11:52Z",
     "title": "S&P 500 closes above 7,300 as all 11 sectors gain",

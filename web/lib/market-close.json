@@ -1,5 +1,53 @@
 [
   {
+    "date": "2026-12-22",
+    "publishedAt": "2026-12-22T22:15:10Z",
+    "title": "Chip losses pull the Nasdaq down 1.08% as most S&P 500 stocks rise",
+    "summary": "Nvidia and other chipmakers fell after the House voted to tighten controls on advanced chip exports to China. Their losses outweighed gains in a majority of S&P 500 stocks and ended the index’s four-session winning streak.",
+    "close": "The S&P 500 fell 31.09 points (0.42%) to 7,318.07, and the Nasdaq Composite lost 271.30 points (1.08%) to 24,745.98. The Cboe Volatility Index closed at 17.35, up 0.35 point from Monday. NYSE gainers and losers were roughly even, while on the Nasdaq about three issues fell for every two that rose.",
+    "drivers": "Nvidia fell 4.6% after the House passed legislation targeting advanced AI chip exports, including its Blackwell chips. Energy shares such as Chevron rose as oil prices climbed amid renewed attacks in the Middle East. Separately, the Conference Board reported that its consumer confidence index fell to 92.2 in December from 102.4 in November.",
+    "review": "Monday’s outlook had a mixed result. The S&P 500 held the 7,301.33 level as most of its stocks rose, but it missed the 7,349.16 confirmation level and Nasdaq decliners outnumbered advancers. The downside condition also went unmet because the index finished above 7,301.33.",
+    "outlook": "For Wednesday, December 23, the base case is that the S&P 500 holds 7,301.33 if selling remains concentrated in chipmakers after the November personal income and outlays release, due at 8:30 a.m. Eastern. A close above 7,349.16 with more Nasdaq stocks rising than falling would confirm a renewed advance. A finish below 7,301.33 with declines outnumbering gains on both exchanges would invalidate the base case.",
+    "sources": [
+      {
+        "name": "Associated Press — December 22 closing indexes",
+        "url": "https://apnews.com/article/81b7338f9b46570a9ce82b7cd2427304"
+      },
+      {
+        "name": "Investor’s Business Daily — closing breadth and sectors",
+        "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-sp500-nasdaq-ai-chip-export-controls-nvidia-amd-anthropic/"
+      },
+      {
+        "name": "The Wall Street Journal — Nvidia and the Nasdaq close",
+        "url": "https://www.wsj.com/finance/stocks/u-s-stocks-fall-as-ai-war-worries-return-fe9a0384"
+      },
+      {
+        "name": "Reuters — oil and equities on December 22",
+        "url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-12-22/"
+      },
+      {
+        "name": "Cboe — official daily VIX index history",
+        "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+      },
+      {
+        "name": "Yahoo Finance — December 22 closing feed for the Cboe VIX Index",
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?period1=1797915600&period2=1798002000&interval=1d"
+      },
+      {
+        "name": "House Foreign Affairs Committee — export controls bill",
+        "url": "https://foreignaffairs.house.gov/news/press-releases/chairman-mast-applauds-house-passage-of-the-export-controls-modernization-act-of-2026"
+      },
+      {
+        "name": "The Conference Board — December consumer confidence",
+        "url": "https://www.conference-board.org/topics/consumer-confidence/"
+      },
+      {
+        "name": "Bureau of Economic Analysis — release schedule",
+        "url": "https://www.bea.gov/news/schedule/full"
+      }
+    ]
+  },
+  {
     "date": "2026-12-21",
     "publishedAt": "2026-12-21T22:15:43Z",
     "title": "Nasdaq closes above 25,000 as Alphabet and Meta lift communication stocks",

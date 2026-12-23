@@ -103,13 +103,26 @@ class NasdaqHistoricalSource:
         self._max_retries = max_retries
         self.last_batch: dict = {}
         self._skipped: list[dict] = []
+        # Once the provider is unreachable over the network (or rate limited) in
+        # this run, later symbols fail fast instead of each waiting out timeouts.
+        self._unavailable: str | None = None
 
     def _request(self, symbol: str, start: date, end: date, limit: int) -> tuple[dict, dict]:
         asset_class = "etf" if symbol == BENCHMARK_SYMBOL[0] else "stocks"
         query = {"assetclass": asset_class, "fromdate": start.isoformat(),
                  "todate": end.isoformat(), "limit": str(limit)}
         url = f"{NASDAQ_ORIGIN}/api/quote/{symbol}/historical?{urlencode(query)}"
+        if self._unavailable is not None:
+            raise ReconciliationUnavailable(self._unavailable)
         started = _observed(self._clock)
+        try:
+            return self._attempts(url, query, started)
+        except ReconciliationUnavailable as exc:
+            if exc.request_category in {"network", "rate_limit"}:
+                self._unavailable = exc.request_category
+            raise
+
+    def _attempts(self, url: str, query: dict, started: datetime) -> tuple[dict, dict]:
         for attempt in range(self._max_retries + 1):
             try:
                 payload = self._request_json(url)

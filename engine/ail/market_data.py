@@ -49,6 +49,7 @@ def _integrity_issue(symbol: str, source: str, exc: DataIntegrityError) -> dict:
     message = str(exc)
     code, reason = "source_integrity_error", "source data failed integrity validation"
     for marker, candidate, description in (
+        ("Nasdaq historical quote request failed", "nasdaq_unreachable", "Nasdaq historical quotes could not be reached"),
         ("Nasdaq historical missing requested session", "nasdaq_session_missing", "Nasdaq history does not include the requested session"),
         ("Nasdaq historical response status or symbol mismatch", "nasdaq_invalid_response", "Nasdaq returned an unsuccessful status or an unexpected symbol"),
         ("Nasdaq historical numeric field is malformed", "nasdaq_invalid_number", "Nasdaq history contains a missing or malformed numeric value"),
@@ -245,13 +246,30 @@ def _ingest_symbol(conn, source, symbol, through, now, history_bars, count, reco
             primary_metadata = dict(source.last_batch)
             primary_batch_id = store_price_history(conn, "nh_plug", symbol, through, bars, primary_metadata,
                                                    max_history_gaps)
-            bars = source.secondary_bars(symbol, through, count, reason="stored_bar_revision")
-            source.last_batch["primary_issue"] = {
+            primary_issue = {
                 "code": "stored_bar_revision", "provider": "nh_plug",
                 "primary_batch_id": primary_batch_id,
                 "observed_at": primary_metadata["observed_at"],
                 "queries": primary_metadata.get("queries", []),
             }
+            try:
+                bars = source.secondary_bars(symbol, through, count, reason="stored_bar_revision")
+                source.last_batch["primary_issue"] = primary_issue
+            except ReconciliationUnavailable as exc:
+                # The comparison provider cannot be reached at all. The NH history has
+                # already passed full validation and was stored above as evidence, so it
+                # is kept as the complete history (as with a retained-provider outage)
+                # instead of blocking settlement. A rejected NH history never gets here.
+                source.last_batch = {
+                    **primary_metadata,
+                    "reconciliation_reason": "revision_secondary_unavailable",
+                    "primary_issue": primary_issue,
+                    "secondary_issue": {
+                        "code": "revision_secondary_unavailable", "provider": "nasdaq_historical",
+                        "error_class": type(exc).__name__, "request_category": exc.request_category,
+                        "observed_at": datetime.now(timezone.utc).isoformat(),
+                    },
+                }
         # Count the sessions a history spans, so an excused interior gap does not
         # also make an otherwise full-length history look short.
         span = len(bars) + len(missing_sessions(bars, through)) if bars else 0

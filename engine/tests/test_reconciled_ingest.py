@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 
 from ail import admin, portfolio
-from ail.common import sha256
+from ail.common import DataIntegrityError, sha256
 from ail.config import LIVE_PRICE_SOURCE
 from ail.market_data import (
     IngestionBlocked, _store, adjusted_history, build_market_payload, ingest, store_snapshot,
@@ -300,3 +300,46 @@ def test_revised_analytical_open_does_not_rewrite_an_existing_fill_reference(db,
     revised_history = adjusted_history(db, "COST", LIVE_PRICE_SOURCE, FIRST, FIRST_AT)
     assert next(row for row in revised_history if row["date"] == original["trade_date"])["open"] == 99.5
     assert admin.verify(db, settings.experiment_name, LIVE_PRICE_SOURCE) == []
+
+
+def test_nh_revision_with_unreachable_secondary_keeps_the_validated_nh_history(db):
+    before = seed(db)
+    reported = history("COST", open_="90", close="91")
+    quotes = source_with_failing_secondary(Primary({"COST": reported}), FIRST_AT)
+
+    report = ingest(db, quotes, ["COST"], FIRST, FIRST_AT - timedelta(minutes=1), 3)
+
+    assert report["providers"] == {"COST": "nh_plug"} and len(quotes.test_requests) == 1
+    stored = canonical(db)
+    # The frozen canonical row is not rewritten; the new sessions come from NH.
+    assert next(row for row in stored if row["trade_date"] == before["trade_date"]) == before
+    assert stored[-1]["trade_date"] == FIRST and stored[-1]["provider"] == "nh_plug"
+    latest = db.execute("select provider, evidence from price_history_batches where dataset=%s"
+                        " order by observed_at desc, id desc limit 1", (LIVE_PRICE_SOURCE,)).fetchone()
+    assert latest["provider"] == "nh_plug"
+    evidence = latest["evidence"]
+    assert evidence["reconciliation_reason"] == "revision_secondary_unavailable"
+    assert evidence["primary_issue"]["code"] == "stored_bar_revision"
+    assert evidence["secondary_issue"]["request_category"] == "network"
+
+
+def test_nh_revision_still_fails_when_the_nh_history_itself_is_invalid(db):
+    seed(db)
+    quotes = source_with_failing_secondary(
+        Primary({"COST": DataIntegrityError("inconsistent OHLC")}), FIRST_AT)
+    with pytest.raises(IngestionBlocked):
+        ingest(db, quotes, ["COST"], FIRST, FIRST_AT - timedelta(minutes=1), 3)
+
+
+def test_unreachable_secondary_is_not_retried_for_every_symbol(db):
+    for symbol in ("COST", "SPY"):
+        seed(db, symbol)
+    quotes = source_with_failing_secondary(Primary({
+        "COST": history("COST", open_="90", close="91"),
+        "SPY": history("SPY", open_="90", close="91"),
+    }), FIRST_AT)
+
+    report = ingest(db, quotes, ["COST", "SPY"], FIRST, FIRST_AT - timedelta(minutes=1), 3)
+
+    assert report["providers"] == {"COST": "nh_plug", "SPY": "nh_plug"}
+    assert len(quotes.test_requests) == 1

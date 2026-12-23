@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-23",
+    "publishedAt": "2026-12-23T22:19:35Z",
+    "title": "Chip rebound takes Nasdaq above 25,000 even as more stocks fall than rise",
+    "summary": "Nvidia and Broadcom helped lift the Nasdaq Composite 1.14% on Wednesday. The rebound was uneven: NYSE gainers outnumbered losers by more than two to one, while Nasdaq decliners still held the majority.",
+    "close": "The S&P 500 rose 60.37 points (0.82%) to 7,378.44. The Nasdaq Composite added 282.98 points to finish at 25,028.96. Cboe’s VIX closed at 15.68, down 1.67 points from Tuesday’s 17.35. On the NYSE, 2.11 issues rose for each one that fell. On the Nasdaq, 2,225 stocks advanced and 2,460 declined.",
+    "drivers": "Nvidia gained 4.4% and Broadcom rose 2.8% as chipmakers recovered from Tuesday’s export-control selloff. Health care and industrial stocks also helped lift the S&P 500. The morning inflation release showed that US consumer prices measured by the PCE index rose 0.1% in November and 3.8% over the year. Excluding food and energy, prices rose 0.2% for the month and 3.4% over the year.",
+    "review": "Tuesday’s outlook was partly borne out. The S&P 500 held 7,301.33 and cleared the 7,349.16 threshold for a renewed advance, but the outlook also required more Nasdaq stocks to rise than fall. That condition went unmet even as chipmakers rebounded. Neither the closing level nor NYSE breadth triggered the downside scenario.",
+    "outlook": "For Thursday, December 24, the base case is that the S&P 500 holds above 7,349.16 if chipmakers retain their gains and NYSE advances continue to outnumber declines. At the scheduled 1 p.m. Eastern equity close, an S&P 500 finish above 7,378.44 with Nasdaq advancers in the majority would confirm a broader rally. A close below 7,349.16 with more losers than gainers on both exchanges would invalidate that view.",
+    "sources": [
+      {
+        "name": "Associated Press — December 23 closing indexes",
+        "url": "https://apnews.com/article/17a566bf5272a1f013615c61d20430b2"
+      },
+      {
+        "name": "Reuters — December 23 market breadth and sector performance",
+        "url": "https://www.reuters.com/business/us-stock-futures-steady-before-inflation-data-ai-worries-focus-2026-12-23/"
+      },
+      {
+        "name": "Cboe — VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix/"
+      },
+      {
+        "name": "Yahoo Finance — December 23 closing feed for the Cboe VIX Index",
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?period1=1798002000&period2=1798088400&interval=1d"
+      },
+      {
+        "name": "Bureau of Economic Analysis — November personal income and outlays",
+        "url": "https://bea.gov/news/2026/personal-income-and-outlays-november-2026"
+      },
+      {
+        "name": "NYSE — Christmas Eve trading hours",
+        "url": "https://www.nyse.com/trade/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-12-22",
     "publishedAt": "2026-12-22T22:15:10Z",
     "title": "Chip losses pull the Nasdaq down 1.08% as most S&P 500 stocks rise",

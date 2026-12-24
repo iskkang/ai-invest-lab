@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-24",
+    "publishedAt": "2026-12-24T22:15:01Z",
+    "title": "Nasdaq rally broadens on Christmas Eve as gainers outnumber losers two to one",
+    "summary": "The S&P 500 rose 0.71% as China confirmed a six-month extension of its trade truce with the United States. More than twice as many Nasdaq stocks rose as fell, reversing Wednesday’s pattern and taking the index higher for a second day.",
+    "close": "At the 1 p.m. Eastern equity close, the S&P 500 stood at 7,430.93, up 52.49 points. The Nasdaq Composite gained 158.19 points (0.63%) to 25,187.15. NYSE advancers outnumbered decliners 3.97 to one. On the Nasdaq, 3,144 stocks rose and 1,446 fell. Cboe’s VIX finished at 14.82, down 0.86 point from Wednesday.",
+    "drivers": "China’s commerce ministry confirmed that the trade arrangements due to expire on January 10 would extend through July 10, 2027. The extension eased one source of uncertainty while the dispute over advanced chip exports remained unresolved. Chipmakers diverged: Nvidia added 0.7% and Marvell Technology fell 2.4%. Bank of America gained 1.2% as bank shares helped carry the advance beyond technology.",
+    "review": "Wednesday’s two tests for a broader rally were met. The S&P 500 closed above 7,378.44 and Nasdaq gainers moved into the majority after trailing losers the day before. NYSE participation also strengthened. The chip stocks gave a less uniform signal, with Nvidia extending its gain while Marvell fell.",
+    "outlook": "The next session is Monday, December 28, after the Christmas holiday. If buying continues across both exchanges, the base case is that the S&P 500 holds Wednesday’s 7,378.44 close. A finish above 7,430.93 with more Nasdaq stocks rising than falling would confirm that the Christmas Eve advance has carried into a full session. A close below 7,378.44 with decliners in the majority on both exchanges would invalidate that view.",
+    "sources": [
+      {
+        "name": "Associated Press — December 24 final index levels",
+        "url": "https://apnews.com/article/dcbd87ad2f33878336d558458af1d023"
+      },
+      {
+        "name": "S&P 500 — December 24 daily index feed via Yahoo Finance",
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=1798088400&period2=1798174800&interval=1d"
+      },
+      {
+        "name": "Reuters — December 24 breadth and sector performance",
+        "url": "https://www.reuters.com/world/china/us-stock-futures-edge-higher-us-china-trade-truce-lifts-sentiment-2026-12-24/"
+      },
+      {
+        "name": "Cboe — VIX Index",
+        "url": "https://www.cboe.com/tradable-products/vix/"
+      },
+      {
+        "name": "China Ministry of Commerce — December 24 trade extension statement",
+        "url": "https://www.mofcom.gov.cn/syxwfb/art/2026/art_8d531b1eee53428a96bc0f47f3cb428d.html"
+      },
+      {
+        "name": "NYSE — holiday and early-close calendar",
+        "url": "https://www.nyse.com/trade/hours-calendars"
+      }
+    ]
+  },
+  {
     "date": "2026-12-23",
     "publishedAt": "2026-12-23T22:19:35Z",
     "title": "Chip rebound takes Nasdaq above 25,000 even as more stocks fall than rise",
